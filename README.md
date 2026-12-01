@@ -4,6 +4,11 @@ Web para organizar el estudio del grado en Filosofía, Política y Economía (UP
 
 **Web:** https://jasucer7-pixel.github.io/fpeupf/ (se puede instalar en el móvil: «Añadir a pantalla de inicio»).
 
+## Coach con IA
+El coach puede usar la IA de Claude (Anthropic): lee un resumen de tus datos (estudio, gimnasio, móvil, rutinas, ánimo, valores) y responde a cualquier pregunta, te da un **consejo cada día** en Hoy y un **análisis de tu semana** los lunes. Las órdenes ("he ido al gimnasio 45 min", "añade examen el jueves") se siguen resolviendo en local, sin gastar.
+- En la web se activa en Coach → Configurar con una llave de Anthropic (console.anthropic.com). La llave se guarda solo en ese navegador: no se sincroniza ni se sube a GitHub. Modelo por defecto: Claude Opus 5.5 (se puede elegir Sonnet 5.5 o Haiku 5.5, más baratos). Usa el SDK oficial `@anthropic-ai/sdk` 1.9.0 empaquetado en `vendor/` (Apache-2.0) y el reintento automático del servidor si el modelo rechaza una petición.
+- En la versión de Claude, el coach usa la IA de tu cuenta de Claude sin llave.
+
 ## Vida
 Además de los estudios, la sección **Vida** ayuda a salir del piloto automático:
 - **Gimnasio**: registro de entrenos, rutinas con series, repeticiones y peso (y lo que levantaste la última vez), meta semanal, racha y marcas.
@@ -50,6 +55,8 @@ Cada dispositivo sube sus cambios a los pocos segundos y descarga los de los dem
 La interfaz está también en **catalán (beta)**: Ajustes → Idioma. Las respuestas del coach y algunos textos largos siguen en castellano.
 
 ## Desarrollo
+Tus datos nunca se pierden al actualizar la app: cada cambio de formato se migra sin borrar nada, antes de migrar se guarda una copia exacta (Ajustes → Copia anterior a la última actualización) y una prueba automática comprueba que un conjunto completo de datos antiguos llega entero a la versión nueva.
+
 [![Pruebas](https://github.com/jasucer7-pixel/fpeupf/actions/workflows/pruebas.yml/badge.svg)](https://github.com/jasucer7-pixel/fpeupf/actions/workflows/pruebas.yml)
 
 Cada cambio pasa por `npm test` (Playwright) en GitHub Actions: primer uso, migración de datos, todas las secciones, tareas y deshacer, foco, calendario, coach, sincronización entre dos dispositivos con historial de versiones y catalán. Los datos de prueba son inventados.

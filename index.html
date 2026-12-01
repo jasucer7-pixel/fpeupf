@@ -517,6 +517,10 @@ section.vacation:not(:has(h2)){flex-direction:row;flex-wrap:wrap;align-items:cen
 .wrow b{text-align:right;font-variant-numeric:tabular-nums}
 .wheelres .sb{position:relative}
 .wheelres .sb u{position:absolute;left:0;top:0;bottom:0;border-right:2px solid var(--muted);opacity:.6}
+.ai-card{border-color:var(--accent);background:linear-gradient(135deg,var(--accent-soft),var(--surface) 65%)}
+.ai-text p,.msg.ai p{margin:0 0 8px}
+.ai-text p:last-child,.msg.ai p:last-child{margin-bottom:0}
+.ai-text ul{margin:4px 0 8px;padding-left:18px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -620,7 +624,7 @@ const DEFAULT_REWARDS = [["Un episodio de tu serie",60],["Merienda especial",40]
 const defaultSettings = () => ({ focus:25, brk:5, longBrk:15, longEvery:4, autoNext:false, termStart:"2026-09-21", dailyGoal:120, why:"", theme:"auto", notify:false, sound:"", vol:0.4, dayCap:0, restDay:-1, lang:"es", ritual:true, gymGoal:3, screenGoal:150, joyGoal:3, wakeTime:"07:30", bedTime:"23:30", values:[], identity:"", accentTheme:"azul", gardenSkin:"normal", vacationUntil:"", trackExits:(typeof matchMedia === "function" ? !matchMedia("(pointer: coarse)").matches : true) });
 const defaultState = () => ({ v:5,
   milestones:[], letters:[], wins:[], events:[], templates:[], unlocks:{}, ritualCount:0,
-  workouts:[], gymRoutines:defaultGymRoutines(), offline:[], routines:defaultRoutines(), joys:[], joyLog:[], wheel:[], screen:{}, urges:{}, phoneSetup:{}, routineLog:{}, intentions:{}, updated:0, onboarded:false, name:"",
+  aiDaily:{}, workouts:[], gymRoutines:defaultGymRoutines(), offline:[], routines:defaultRoutines(), joys:[], joyLog:[], wheel:[], screen:{}, urges:{}, phoneSetup:{}, routineLog:{}, intentions:{}, updated:0, onboarded:false, name:"",
   topics:[], evals:[], links:[], habits:[], readings:[], freezes:0, frozen:{}, habitLog:{}, challenges:{}, reviewLog:{}, topicUps:{},
   subjects:[], tasks:[], notes:[], sessions:[], checkins:{}, control:[],
   cards:[], timetable:[], journal:{}, reviews:{}, rewards:[], redeemed:[], badges:{}, xp:0, spent:0, goalDays:{},
@@ -629,7 +633,7 @@ function migrate(raw){
   const s = Object.assign(defaultState(), raw || {});
   s.settings = Object.assign(defaultSettings(), (raw && raw.settings) || {});
   ["subjects","tasks","notes","sessions","control","cards","timetable","rewards","redeemed","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
-  ["checkins","journal","reviews","badges","goalDays","deleted","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions"].forEach(k => { if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {}; });
+  ["checkins","journal","reviews","badges","goalDays","deleted","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions","aiDaily"].forEach(k => { if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {}; });
   s.subjects.forEach(x => { if (x.weekly == null) x.weekly = 4; });
   if ((raw && raw.v || 1) < 2){
     // v1 → v2: "today" flag becomes a planned date; seed XP from history so nothing is lost
@@ -658,7 +662,9 @@ function migrate(raw){
 }
 let S = defaultState();
 let loadFailed = false;
-try { const raw = localStorage.getItem(LS); if (raw) S = migrate(JSON.parse(raw)); } catch(e){ loadFailed = true; console.error("No se pudieron cargar los datos", e); }
+try { const raw = localStorage.getItem(LS); if (raw){ const parsed = JSON.parse(raw);
+  if ((parsed.v || 1) < defaultState().v){ try { localStorage.setItem("segunda-mente-preupdate", JSON.stringify({from:parsed.v || 1, ts:Date.now(), data:raw})); } catch(e){} }
+  S = migrate(parsed); } } catch(e){ loadFailed = true; console.error("No se pudieron cargar los datos", e); }
 let dbRef = null, saveT = null, syncMode = "local", downloads = null;
 const idSet = st => { const o = new Set(); ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"].forEach(k => (st[k]||[]).forEach(x => x && x.id && o.add(x.id))); return o; };
 let known = idSet(S);
@@ -945,7 +951,8 @@ function vHoy(){
     </div></div>
     <div class="row"><button class="btn primary" data-act="${open[0] ? "focus-task" : "quick-focus"}" ${open[0]?`data-id="${open[0].id}"`:""}>${ICON.play} ${open[0] ? "Empezar con «" + esc(clip(open[0].title, 30)) + "»" : "Empezar un bloque de " + S.settings.focus + " min"}</button>${syncChip()}</div>
   </section>`,
-    coach: `<section class="card quiet coach-tip">${ICON.coach.replace("<svg",'<svg style="width:22px;height:22px;color:var(--accent);flex:none"')}<p class="small"><b>Tu coach:</b> ${coachBrief()}</p><button class="btn sm" data-go="coach">Hablar con el coach</button></section>`,
+    aicoach: aiBlockHtml(),
+    coach: aiReady() ? "" : `<section class="card quiet coach-tip">${ICON.coach.replace("<svg",'<svg style="width:22px;height:22px;color:var(--accent);flex:none"')}<p class="small"><b>Tu coach:</b> ${coachBrief()}</p><button class="btn sm" data-go="coach">Hablar con el coach</button></section>`,
     energy: `<section class="card"><div class="card-h"><h2>¿Cómo llegas hoy?</h2>${ck?`<span class="muted small">Puedes cambiarlo</span>`:""}</div>
     <div class="energy" role="group" aria-label="Energía de hoy">
       ${[["baja","Baja","cansancio, agobio"],["media","Normal","un día cualquiera"],["alta","Alta","con ganas"]].map(([k,l,s]) => `<button data-act="energy" data-v="${k}" aria-pressed="${ck?.energy===k}">${l}<span>${s}</span></button>`).join("")}
@@ -1886,10 +1893,13 @@ function dailyBackup(){
   catch(e){ try { const only = {[k]:bk[k]}; localStorage.setItem(LS_BK, JSON.stringify(only)); } catch(_){} }
 }
 let bkArm = "";
+function preUpdate(){ try { return JSON.parse(localStorage.getItem("segunda-mente-preupdate")) || null; } catch(e){ return null; } }
 function backupsSection(){
   if (IN_CLAUDE) return "";
-  const bk = readBackups(), keys = Object.keys(bk).sort().reverse();
-  return `<div class="eyebrow">Copias automáticas</div>
+  const bk = readBackups(), keys = Object.keys(bk).sort().reverse(), pu = preUpdate();
+  return `${pu ? `<div class="eyebrow">Copia anterior a la última actualización</div>
+    <p class="small muted">Antes de adaptar tus datos a una versión nueva de la app guardé una copia exacta (${shortDate(dkey(new Date(pu.ts)))}). Normalmente no la necesitarás.</p>
+    <div class="row"><button class="btn sm${bkArm === "preupdate" ? " danger" : ""}" data-act="bk-restore" data-k="preupdate">${bkArm === "preupdate" ? "Pulsa otra vez" : "Restaurar esa copia"}</button></div><hr class="hr">` : ""}<div class="eyebrow">Copias automáticas</div>
     <p class="small muted">Cada día guardo una copia de tus datos en este navegador (las últimas 7). Si algo se estropea, vuelve a una.</p>
     ${keys.length ? `<div class="tasks">${keys.map(k => { let n = ""; try { const d = JSON.parse(bk[k]); n = `${d.tasks.length} tareas · ${d.sessions.length} bloques`; } catch(e){}
       return `<div class="task"><div class="body"><span class="t" style="cursor:default">${cap1(DOW[parseD(k).getDay()])} ${shortDate(k)}</span><span class="sub">${n}</span></div><button class="btn sm${bkArm === k ? " danger" : ""}" data-act="bk-restore" data-k="${k}">${bkArm === k ? "Pulsa otra vez" : "Restaurar"}</button></div>`; }).join("")}</div>` : `<p class="small muted">Aún no hay copias.</p>`}
@@ -2032,10 +2042,12 @@ function openTopic(id){
 }
 
 /* ================= v6: Hoy personalizable ================= */
-const HOY_BLOCKS = [["hero","Meta del día y motivación"],["routine","Rutina de mañana o de noche"],["life","Tu vida esta semana"],["coach","Consejo del coach"],["energy","¿Cómo llegas hoy?"],["rolled","Lo que se quedó pendiente"],["today","Lo de hoy"],["readings","Lecturas"],["agenda","Eventos de hoy"],["habretos","Hábitos y retos"],["liga","Tú contra tu semana pasada"],["classes","Clases y repaso de tarjetas"],["upcoming","Fechas próximas y tu semana"],["journal","Cierre del día"],["quote","Cita del día"]];
+const HOY_BLOCKS = [["hero","Meta del día y motivación"],["aicoach","Consejo de tu coach con IA"],["routine","Rutina de mañana o de noche"],["life","Tu vida esta semana"],["coach","Consejo del coach"],["energy","¿Cómo llegas hoy?"],["rolled","Lo que se quedó pendiente"],["today","Lo de hoy"],["readings","Lecturas"],["agenda","Eventos de hoy"],["habretos","Hábitos y retos"],["liga","Tú contra tu semana pasada"],["classes","Clases y repaso de tarjetas"],["upcoming","Fechas próximas y tu semana"],["journal","Cierre del día"],["quote","Cita del día"]];
 const HOY_MIN = ["hero","routine","rolled","today"];
 function hoyOrder(){
   const o = (S.settings.hoyOrder || []).filter(k => HOY_BLOCKS.some(b => b[0] === k));
+  // cards added in later versions appear near the top for people who already customised the order
+  if (o.length && !o.includes("aicoach")) o.splice(Math.max(0, o.indexOf("hero")) + 1, 0, "aicoach");
   HOY_BLOCKS.forEach(([k]) => { if (!o.includes(k)) o.push(k); });
   return o;
 }
@@ -2706,6 +2718,7 @@ const CA = {
 "Cosas que me gustan":"Coses que m'agraden","Lo que has hecho":"El que has fet","Lo que más disfrutas":"El que més gaudeixes","¿Qué hago hoy que me guste?":"Què faig avui que m'agradi?","Algo que me guste hoy":"Alguna cosa que m'agradi avui","Desconectar del móvil":"Desconnectar del mòbil",
 "¿Quién quieres ser?":"Qui vols ser?","Intención del mes":"Intenció del mes","Mis valores":"Els meus valors","Revisión de rumbo":"Revisió de rumb","Hacer la revisión":"Fer la revisió","Guardar revisión":"Desar revisió","¿Vas en automático?":"Vas en automàtic?","Tu horario base":"El teu horari base","Área":"Àrea",
 "Estudios":"Estudis","Salud y deporte":"Salut i esport","Casa y gestiones":"Casa i gestions","Ocio":"Oci",
+"El consejo de hoy":"El consell d'avui","Tu coach con IA":"El teu coach amb IA","Otro consejo":"Un altre consell","Pedir consejo":"Demanar consell","Pregúntale a tu coach":"Pregunta-li al teu coach","Activarlo":"Activar-lo","Coach con IA":"Coach amb IA",
 "Lun":"Dl","Mar":"Dt","Mié":"Dc","Jue":"Dj","Vie":"Dv","Sáb":"Ds","Dom":"Dg","Semana sobrecargada":"Setmana sobrecarregada"
 };
 const CA_RX = [
@@ -2969,6 +2982,7 @@ function vVidaResumen(){
     <button class="ltile${studyMin >= 600 ? " ok" : ""}" data-go="progreso"><span class="lt-l">Estudios</span><b>${hours(studyMin)} h</b><span class="lt-s">de foco esta semana</span></button>
     ${tile("rumbo", "Rumbo", lw ? shortDate(dkey(new Date(lw.ts))) : "–", lw ? "última revisión" : "haz tu primera revisión", lw && Date.now() - lw.ts < 28*864e5)}
   </div>
+  ${aiReady() ? `<section class="card ai-card"><h2>Pregúntale a tu coach</h2><div class="row">${[["¿Cómo voy en mi vida estas semanas? Sé sincero.","¿Cómo voy?"],["Ayúdame a coger una rutina realista para esta semana con estudio, gimnasio y tiempo para mí.","Hazme una rutina"],["Uso demasiado el móvil. Dame un plan concreto para esta semana.","Menos móvil"],["Siento que voy en automático. ¿Qué cambiarías tú de mi semana?","Voy en automático"]].map(([q,l]) => `<button class="chip" data-act="ai-ask" data-q="${esc(q)}">${l}</button>`).join("")}</div></section>` : ""}
   <section class="card"><h2>¿Vas en automático?</h2>
     <p class="small muted">Una pregunta al día para parar un momento. Lo que escribas se guarda en tu cierre del día.</p>
     <p><b>${esc(dailyQuestion())}</b></p>
@@ -3028,6 +3042,167 @@ setInterval(() => {
   const g = $("#gs-el"); if (g && gymSes) g.textContent = Math.round((Date.now() - gymSes.start)/60000) + " min";
 }, 15000);
 
+/* ================= v10: COACH CON IA ================= */
+// The API key stays only in this browser: it is never put in the synced data or the gist.
+const LS_AI = "segunda-mente-ai";
+let aiCfg = {}; try { aiCfg = JSON.parse(localStorage.getItem(LS_AI)) || {}; } catch(e){}
+const saveAiCfg = () => { try { localStorage.setItem(LS_AI, JSON.stringify(aiCfg)); } catch(e){} };
+const AI_MODELS = [["claude-opus-5-5","Claude Opus 5.5: el consejo más profundo (recomendado)"],["claude-sonnet-5-5","Claude Sonnet 5.5: muy bueno y más barato"],["claude-haiku-5-5","Claude Haiku 5.5: el más rápido y barato"]];
+const aiReady = () => IN_CLAUDE ? !!sample : !!aiCfg.key;
+let aiClient = null, aiClientKey = "";
+function loadSDK(){
+  if (window.Anthropic) return Promise.resolve(window.Anthropic);
+  return new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "vendor/anthropic-sdk-1.9.0.js"; sc.onload = () => window.Anthropic ? ok(window.Anthropic) : ko(new Error("sdk")); sc.onerror = () => ko(new Error("sdk")); document.head.appendChild(sc); });
+}
+async function aiClientGet(){
+  const A = await loadSDK();
+  if (!aiClient || aiClientKey !== aiCfg.key){ aiClient = new A({apiKey:aiCfg.key, dangerouslyAllowBrowser:true}); aiClientKey = aiCfg.key; }
+  return {A, client:aiClient};
+}
+const AI_SYSTEM = `Eres el coach personal de un estudiante universitario dentro de su app "Segunda Mente". Le conoces por sus datos: estudios, gimnasio, uso del móvil, rutinas, ocio, sueño, ánimo, valores y objetivos.
+Tu papel: acompañarle para que salga del piloto automático, estudie con constancia, cuide su cuerpo, use menos el móvil, procrastine menos y haga cosas que le gusten, sin agobiarse.
+Cómo respondes:
+- Siempre en español, cercano y directo, como un buen entrenador que le aprecia. Sin sermones ni frases hechas.
+- Breve: 60 a 160 palabras salvo que pida algo largo (un plan semanal, una explicación).
+- Basa cada consejo en sus datos concretos (cítalos: horas, días, minutos) y no inventes datos ni tareas que no estén.
+- Termina casi siempre con UNA acción concreta y pequeña que pueda hacer hoy, y a veces con una pregunta para conocerle mejor.
+- Prioriza: descanso y salud antes que exprimirse; constancia antes que intensidad; un cambio pequeño antes que diez.
+- Puedes usar **negrita** y listas cortas con guiones.
+- Si notas malestar serio o persistente, valida lo que siente y sugiere con tacto hablar con alguien de confianza o con el servicio de atención psicológica de su universidad. Si hubiera riesgo para su vida, indícale que llame al 024 (línea de atención a la conducta suicida en España) o al 112.`;
+function lifeContext(){
+  const today = dkey(), m = monday(), mt = parseD(m).getTime();
+  const days7 = [...Array(7)].map((_,i) => addDays(today, -6 + i));
+  const wk = weekMinBySubject(), tot = S.sessions.reduce((a,s) => a + s.min, 0);
+  const lw = lastWheel(), ex = nextExam();
+  const scr = days7.map(k => S.screen[k] != null ? `${k.slice(5)}: ${S.screen[k]} min` : null).filter(Boolean).join(", ");
+  const sleepMood = days7.map(k => { const c = S.checkins[k]; return c && (c.sleep || c.mood || c.energy) ? `${k.slice(5)}: ${c.sleep ? c.sleep + " h sueño" : ""}${c.mood ? " ánimo " + c.mood + "/5" : ""}${c.energy ? " energía " + c.energy : ""}` : null; }).filter(Boolean).join("; ");
+  const rm = S.routines.find(r => r.when === "manana"), rn = S.routines.find(r => r.when === "noche");
+  const refl = Object.entries(S.journal).sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, 5).map(([k,j]) => [j.good && `bien: ${j.good}`, j.reflect && `reflexión: ${j.reflect}`].filter(Boolean).map(t => `${k.slice(5)} ${t}`).join(" | ")).filter(Boolean).join("\n  ");
+  const pend = S.tasks.filter(t => !t.done).sort(byDue).slice(0, 15).map(t => `${t.title} [${taskArea(t) === "estudio" ? subjName(t.subjectId) : AREAS[taskArea(t)][0]}${t.due ? ", vence " + t.due : ""}${t.plan ? ", planificada " + t.plan : ""}]`).join("; ");
+  return `DATOS DEL ESTUDIANTE (hoy ${today}, ${DOW[new Date().getDay()]}, ${new Date().getHours()}:00). No los repitas tal cual; úsalos.
+- Nombre: ${S.name || "sin nombre"}. Estudia el grado en Filosofía, Política y Economía (UPF, Barcelona). ${termInfo()}.
+- Su porqué: ${S.settings.why || "no indicado"}. Quién quiere ser: ${S.settings.identity || "no indicado"}. Valores: ${(S.settings.values || []).join(", ") || "no elegidos"}. Intención del mes: ${S.intentions[monthKey()] || "no indicada"}.
+- Estudio: ${hours(tot)} h de foco en total; esta semana ${Object.entries(wk).map(([k,v]) => `${subjName(k)} ${hours(v)} h`).join(", ") || "nada aún"}. Hoy ${minutesOn(today)} de ${S.settings.dailyGoal} min de meta. Racha ${streak()} días. Nivel ${level().n}, ${coins()} monedas.${ex ? ` Próximo examen: ${ex.title} el ${ex.due}.` : ""}
+- Tareas pendientes: ${pend || "ninguna"}.
+- Gimnasio: ${wDays(weekWorkouts(0))} de ${S.settings.gymGoal || 3} entrenos esta semana; semanas anteriores: ${[1,2,3].map(o => wDays(weekWorkouts(-o))).join(", ")}. Último: ${(S.workouts.slice().sort((a,b) => a.date < b.date ? 1 : -1)[0] || {}).date || "nunca"}.
+- Móvil: objetivo ${S.settings.screenGoal || 150} min/día. Últimos días: ${scr || "sin datos"}. Desconexión esta semana: ${offWeek()} min. Impulsos de cogerlo hoy: ${S.urges[today] || 0}. Configuración hecha: ${Object.keys(S.phoneSetup).filter(k => S.phoneSetup[k]).length} de ${PHONE_TIPS.length}.
+- Rutinas: se levanta a las ${S.settings.wakeTime}, se acuesta a las ${S.settings.bedTime}. Mañana completa ${rm ? days7.filter(k => rtComplete(rm, k)).length : 0} de 7 días; noche ${rn ? days7.filter(k => rtComplete(rn, k)).length : 0} de 7.
+- Cosas que le gustan: ${S.joys.map(j => j.text).join(", ") || "sin lista"}. Hechas esta semana: ${weekJoys().map(j => j.text).join(", ") || "ninguna"} (meta ${S.settings.joyGoal || 3}).
+- Sueño, ánimo y energía (7 días): ${sleepMood || "sin datos"}.
+- Hábitos hoy: ${S.habits.map(h => `${h.name}${habitDone(h.id) ? " (hecho)" : ""}`).join(", ") || "ninguno"}.
+- Última revisión de rumbo: ${lw ? `${dkey(new Date(lw.ts))}: ${WHEEL.map(([k,l]) => `${l} ${lw.scores[k]}/10`).join(", ")}; quiere mejorar ${lw.focus || "-"}; pequeño cambio: ${lw.change || "-"}` : "ninguna"}.
+- Lo que ha escrito últimamente:\n  ${refl || "nada"}`;
+}
+function mdLite(t){
+  const lines = esc(t || "").split(/\n/);
+  let out = "", inList = false;
+  lines.forEach(l => {
+    const li = l.match(/^\s*[-*•]\s+(.*)$/);
+    if (li){ if (!inList){ out += "<ul>"; inList = true; } out += "<li>" + li[1] + "</li>"; return; }
+    if (inList){ out += "</ul>"; inList = false; }
+    out += l.trim() ? "<p>" + l + "</p>" : "";
+  });
+  if (inList) out += "</ul>";
+  return out.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+function aiErrorText(e, A){
+  if (e && e.code === "refusal") return "El modelo ha preferido no responder a eso. Prueba a formularlo de otra manera.";
+  if (IN_CLAUDE) return e && e.code === "rate_limited" ? "Demasiadas preguntas seguidas. Espera un minuto." : e && e.code === "not_granted" ? "No has dado permiso para usar a Claude desde esta página." : "No he podido responder ahora. Prueba de nuevo en un momento.";
+  if (A && e instanceof A.AuthenticationError) return "La llave de Anthropic no es válida. Revísala en la configuración del coach.";
+  if (A && e instanceof A.RateLimitError) return "Demasiadas peticiones seguidas. Espera un minuto y vuelve a intentarlo.";
+  if (A && e instanceof A.APIConnectionError) return "Sin conexión con Anthropic. Revisa tu internet.";
+  if (A && e instanceof A.APIError) return `Anthropic ha devuelto un error (${e.status || "?"}): ${e.message || ""}`.trim();
+  return "No he podido cargar el coach con IA. Recarga la página e inténtalo de nuevo.";
+}
+// One call to Claude. messages: [{role, content}] ending on a user turn. Returns the text.
+async function aiAsk({messages, effort = "low", onText}){
+  if (IN_CLAUDE){
+    const msgs = messages.map((m, i) => i === 0 ? {role:m.role, content:AI_SYSTEM + "\n\n" + m.content} : m);
+    try { const r = await sample(msgs, {cache:false, onText:onText ? ({text}) => onText(text) : undefined}); return r.text || ""; }
+    catch(e){ throw {friendly:aiErrorText(e)}; }
+  }
+  let A;
+  try {
+    const got = await aiClientGet(); A = got.A;
+    const model = aiCfg.model || "claude-opus-5-5";
+    const params = {model, max_tokens:16000, system:[{type:"text", text:AI_SYSTEM, cache_control:{type:"ephemeral"}}], messages, output_config:{effort}};
+    if (model !== "claude-haiku-5-5"){ params.betas = ["server-side-fallback-2026-07-01"]; params.fallbacks = "default"; }
+    const stream = got.client.beta.messages.stream(params);
+    if (onText) stream.on("text", (delta, snapshot) => onText(snapshot));
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === "refusal") throw {code:"refusal"};
+    return msg.content.filter(b => b.type === "text").map(b => b.text).join("").trim();
+  } catch(e){ throw {friendly:aiErrorText(e, A)}; }
+}
+// ---- proactive advice: one per day (a weekly review on Mondays), synced across devices
+let aiDailyBusy = false, aiDailyErr = "";
+async function aiDailyGenerate(force){
+  if (!aiReady() || aiDailyBusy) return;
+  const k = dkey(), monday1 = new Date().getDay() === 1;
+  if (!force && S.aiDaily[k]) return;
+  aiDailyBusy = true; renderAiBlock();
+  const ask = monday1 ? "Es lunes. Haz el análisis de mi semana pasada en todas las áreas (estudio, gimnasio, móvil, rutinas, ocio, ánimo): qué fue bien, qué no y por qué crees que pasó. Después propón el foco de esta semana con 3 objetivos pequeños y concretos. Máximo 220 palabras."
+    : "Dame el consejo de hoy. Mira mis datos y dime en 3 a 5 frases qué priorizar hoy (estudio y vida), qué cuidar y algo que me motive de verdad. Termina con una sola acción para empezar ahora.";
+  try {
+    const text = await aiAsk({messages:[{role:"user", content:lifeContext() + "\n\n" + ask}], effort:monday1 ? "medium" : "low", onText:t => { const el = $("#ai-daily-text"); if (el) el.innerHTML = mdLite(t); }});
+    S.aiDaily = Object.assign({}, S.aiDaily, {[k]:{text, ts:Date.now(), weekly:monday1}});
+    const keys = Object.keys(S.aiDaily).sort(); while (keys.length > 30) delete S.aiDaily[keys.shift()];
+    save();
+  } catch(e){ aiDailyErr = e.friendly; }
+  aiDailyBusy = false; renderAiBlock();
+}
+function aiBlockHtml(){
+  if (!aiReady()){
+    if (IN_CLAUDE) return "";
+    return `<section class="card ai-card"><div class="card-h"><h2>Tu coach con IA</h2><span class="pill">nuevo</span></div><p class="small">Un coach con la IA de Claude que conoce tus estudios, tu gimnasio, tu móvil y tus rutinas, y te aconseja cada día. Necesita una llave de Anthropic (2 minutos).</p><button class="btn sm primary" data-act="ai-setup" style="align-self:flex-start">Activarlo</button></section>`;
+  }
+  const d = S.aiDaily[dkey()];
+  if (!d && !aiDailyBusy && !IN_CLAUDE) setTimeout(() => aiDailyGenerate(false), 50);
+  return `<section class="card ai-card" id="ai-block"><div class="card-h"><h2>${new Date().getDay() === 1 ? "Tu semana, con tu coach" : "El consejo de hoy"}</h2><span class="small muted">${aiDailyBusy ? "pensando…" : d ? "IA · " + pad(new Date(d.ts).getHours()) + ":" + pad(new Date(d.ts).getMinutes()) : ""}</span></div>
+    <div class="ai-text" id="ai-daily-text">${d ? mdLite(d.text) : aiDailyBusy ? `<p class="muted small">Tu coach está mirando tus datos…</p>` : aiDailyErr ? `<p class="small" style="color:var(--danger)">${esc(aiDailyErr)}</p>` : `<p class="small muted">Pide tu consejo de hoy.</p>`}</div>
+    <div class="row"><button class="btn sm primary" data-go="coach">Hablar con el coach</button><button class="btn sm ghost" data-act="ai-daily" ${aiDailyBusy ? "disabled" : ""}>${d ? "Otro consejo" : "Pedir consejo"}</button></div></section>`;
+}
+function renderAiBlock(){ const el = $("#ai-block"); if (el) el.outerHTML = aiBlockHtml(); }
+// ---- chat
+let aiBusy2 = false;
+const COACH_CMD = [/\b(he ido al gimnasio|he entrenado|he hecho deporte|fui al gimnasio|he ido a entrenar|he corrido|he salido a correr)\b/, /\b(he usado|use|usado|estuve|he estado)\b.*\b(movil|telefono|pantalla)\b.*\d/, /^(a[nñ]ade|anade|agrega|crea|apunta|anota|recuerdame|apuntame|guarda)\b/, /^pon(me)? (un |una )?(tarea|examen|entrega|recordatorio)/, /(empieza|empezar|empecemos|inicia|iniciar|arranca|ponme|pon|comenzar|comienza|vamos a)\b.*\b(foco|bloque|pomodoro|temporizador|cronometro)\b/, /^(respira|respirar)\b/];
+async function coachAskAI(text){
+  text = String(text||"").trim(); if (!text || aiBusy2) return;
+  if (COACH_CMD.some(rx => rx.test(norm(text)))) return coachAsk(text);
+  coachMsgs.push({role:"me", text});
+  const hist = coachMsgs.filter(m => m.ai || m.role === "me").slice(-12);
+  const msgs = []; hist.forEach(m => { const role = m.role === "me" ? "user" : "assistant", content = m.role === "me" ? m.text : (m.raw || ""); if (!content) return; if (msgs.length && msgs[msgs.length-1].role === role) msgs[msgs.length-1].content += "\n" + content; else msgs.push({role, content}); });
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (msgs.length) msgs[0].content = lifeContext() + "\n\nMENSAJE DEL ESTUDIANTE:\n" + msgs[0].content;
+  const slot = {role:"ai", ai:true, html:`<p class="muted small">Pensando…</p>`, raw:"", acts:[]};
+  coachMsgs.push(slot); aiBusy2 = true; saveCoach(); if (view === "coach") render();
+  try {
+    slot.raw = await aiAsk({messages:msgs, effort:"low", onText:t => { const els = document.querySelectorAll(".msg.ai"); const el = els[els.length-1]; if (el) el.innerHTML = mdLite(t); const c = $("#coach-chat"); if (c) c.scrollTop = c.scrollHeight; }});
+    slot.html = mdLite(slot.raw);
+  } catch(e){ slot.html = `<p>${esc(e.friendly || "No he podido responder.")}</p>`; slot.ai = false; }
+  aiBusy2 = false; saveCoach();
+  if (view === "coach"){ render(); const c = $("#coach-chat"); if (c) c.scrollTop = c.scrollHeight; $("#coach-in")?.focus(); }
+}
+function aiSetupCard(){
+  if (IN_CLAUDE) return `<section class="card quiet"><p class="small">${sample ? "En la versión de Claude el coach usa la IA de tu cuenta de Claude: no necesitas llave." : "La IA no está disponible en esta vista."}</p></section>`;
+  if (aiCfg.key) return `<section class="card quiet"><div class="row" style="justify-content:space-between"><span class="small">Coach con IA activado · ${esc((AI_MODELS.find(m => m[0] === (aiCfg.model || "claude-opus-5-5")) || AI_MODELS[0])[1].split(":")[0])}</span><button class="btn ghost sm" data-act="ai-setup">Configurar</button></div></section>`;
+  return `<section class="card ai-card"><h2>Activa tu coach con IA</h2>
+    <p class="small">El coach normal funciona sin internet con respuestas preparadas. Con IA, Claude lee un resumen de tus datos y te aconseja de verdad: entiende cualquier pregunta, te propone planes y cada día te da un consejo personal.</p>
+    <button class="btn primary" data-act="ai-setup" style="align-self:flex-start">Configurar (2 minutos)</button></section>`;
+}
+function openAiSetup(){
+  const cur = aiCfg.model || "claude-opus-5-5";
+  modal(`<div class="card-h"><h2>Coach con IA</h2><button class="btn ghost sm" data-act="modal-close">Cerrar</button></div>
+    <div class="steps">
+      <div class="step"><div class="body"><b>Crea una cuenta en Anthropic</b><div class="small muted">Es la empresa que hace Claude. Añade saldo (con 5 € tienes para meses).</div></div><a class="btn sm" href="https://console.anthropic.com/" target="_blank" rel="noopener">Abrir</a></div>
+      <div class="step"><div class="body"><b>Crea una llave</b><div class="small muted">En la consola: API Keys, Create Key. Copia el código que empieza por <code>sk-ant-</code>.</div></div><a class="btn sm" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">API Keys</a></div>
+      <div class="step"><div class="body"><b>Pégala aquí</b><input type="password" id="ai-key" placeholder="sk-ant-…" autocomplete="off" value="${aiCfg.key ? "••••••••" : ""}" style="margin-top:6px"></div></div>
+    </div>
+    <label class="f">Modelo<select id="ai-model">${AI_MODELS.map(([k,l]) => `<option value="${k}"${cur === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <p class="small muted">Coste aproximado por respuesta: unos 3 céntimos con Opus, 1 con Sonnet y 0,1 con Haiku; el consejo diario es una respuesta al día. La llave se guarda solo en este navegador (no se sincroniza ni se sube a GitHub); en cada dispositivo la pegas una vez. Cada vez que preguntas, se envía a Anthropic un resumen de tus datos para que el coach pueda responder.</p>
+    <div class="row"><button class="btn primary" data-act="ai-save">Guardar</button>${aiCfg.key ? `<button class="btn ghost danger" data-act="ai-remove">Quitar la llave</button>` : ""}</div>`, "Coach con IA");
+}
+
 /* ================= SYNC (GitHub Gist, web only) ================= */
 const LS_SYNC = "segunda-mente-sync", GIST_FILE = "segunda-mente.json";
 let sync = {}; try { sync = JSON.parse(localStorage.getItem(LS_SYNC)) || {}; } catch(e){}
@@ -3039,7 +3214,7 @@ async function gh(path, opts={}){
   return r.json();
 }
 const ARR_KEYS = ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"];
-const OBJ_KEYS = ["checkins","journal","reviews","badges","goalDays","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions"];
+const OBJ_KEYS = ["checkins","journal","reviews","badges","goalDays","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions","aiDaily"];
 function mergeStates(a, b){
   const newer = (b.updated||0) > (a.updated||0) ? b : a, older = newer === a ? b : a;
   const out = JSON.parse(JSON.stringify(newer));
@@ -3608,7 +3783,8 @@ const INTENT_REPLIES = {
 function vCoach(){
   if (!coachMsgs.length) coachMsgs.push({role:"ai", html:`Hola${firstName() ? ", " + esc(firstName()) : ""}. Soy tu coach. ${coachBrief()}<br><span class="small muted">Pregúntame qué hacer, pídeme un plan, cuéntame cómo estás o dame órdenes como «añade examen de Matemáticas el jueves».</span>`, acts:[["Qué hago ahora","say","qué hago ahora"],["Plan para hoy","say","plan para hoy"]]});
   const chips = ["¿Qué hago ahora?","Plan para hoy","¿Cómo voy?","¿Qué nota necesito?","¿Cómo llevo el temario?","Mis retos","Estoy agobiado","No tengo ganas","Mi próximo examen","¿Cuánto me falta para mis recompensas?","¿Cómo estudio mejor?","Explícame el contrato social","¿Qué puedes hacer?"];
-  return header("Coach", "Tu entrenador de estudio, siempre disponible", coachMsgs.length > 1 ? `<button class="btn ghost sm" data-act="coach-clear">Borrar chat</button>` : "") + `
+  return header("Coach", aiReady() ? "Con IA: pregúntale lo que quieras" : "Tu entrenador de estudio y de vida", coachMsgs.length > 1 ? `<button class="btn ghost sm" data-act="coach-clear">Borrar chat</button>` : "") + `
+  ${aiSetupCard()}
   <section class="card"><div class="chat coach" id="coach-chat" aria-live="polite">${coachMsgs.map((m,i) => m.role === "me" ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg ai">${m.html}${m.acts && m.acts.length ? `<div class="row" style="margin-top:8px">${m.acts.map((a,j) => `<button class="btn sm" data-act="coach-do" data-i="${i}" data-j="${j}">${esc(a[0])}</button>`).join("")}</div>` : ""}</div>`).join("")}</div>
     <div class="row">${chips.map(c => `<button class="chip" data-act="coach-chip" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="row"><input type="text" id="coach-in" placeholder="Escribe lo que quieras…" style="flex:1" autocomplete="off"><button class="btn primary" data-act="coach-send">Enviar</button></div>
@@ -3707,6 +3883,7 @@ function openSettings(){
     <label class="chk"><input type="checkbox" id="s-ritual" ${S.settings.ritual !== false ? "checked" : ""}> Mostrar el ritual de inicio antes de cada bloque</label>
     ${!IN_CLAUDE ? `<label class="chk"><input type="checkbox" id="s-exits" ${S.settings.trackExits ? "checked" : ""}> Contar como distracción salir de la pestaña más de 15 s durante un bloque</label>` : ""}
     <hr class="hr">
+    ${IN_CLAUDE ? "" : `<div class="eyebrow">Coach con IA</div><div class="row"><span class="small">${aiCfg.key ? "Activado en este dispositivo" : "Desactivado"}</span><button class="btn sm" data-act="ai-setup">${aiCfg.key ? "Configurar" : "Activar"}</button></div><hr class="hr">`}
     ${syncSection()}
     ${backupsSection()}
     <div class="eyebrow">Tus datos</div>
@@ -4038,7 +4215,9 @@ function handleAct(act, a, e, task){
     case "cl-del": { const t = S.tasks.find(x => x.id === $("#et-title").dataset.tid); if (t){ t.checklist = (t.checklist||[]).filter(x => x.id !== a.closest("[data-clid]").dataset.clid); save(); $("#et-cl").innerHTML = checklistHtml(t); render(); } break; }
     case "buy-freeze": if (coins() >= FREEZE_COST && (S.freezes||0) < FREEZE_MAX){ S.spent += FREEZE_COST; S.freezes = (S.freezes||0) + 1; S.redeemed.push({text:"Comodín de racha", cost:FREEZE_COST, ts:Date.now()}); save(); render(); toast("Comodín guardado. Si un día no puedes estudiar, tu racha está a salvo."); } break;
     case "guide-journal": go("hoy"); setTimeout(() => { const j = $("#journal"); if (j) j.scrollIntoView({block:"start", behavior:"smooth"}); else toast("El cierre del día está oculto: actívalo en Personalizar esta pantalla."); }, 60); break;
-    case "bk-restore": { const k = a.dataset.k; if (bkArm !== k){ bkArm = k; openSettings(); break; } bkArm = ""; const bk = readBackups(); if (bk[k]){ closeModal(); restoreState(JSON.parse(bk[k])); toast("Restaurada la copia del " + shortDate(k)); } break; }
+    case "bk-restore": { const k = a.dataset.k; if (bkArm !== k){ bkArm = k; openSettings(); break; } bkArm = "";
+      if (k === "preupdate"){ const pu = preUpdate(); if (pu){ closeModal(); restoreState(JSON.parse(pu.data)); toast("Restaurada la copia anterior a la actualización"); } break; }
+      const bk = readBackups(); if (bk[k]){ closeModal(); restoreState(JSON.parse(bk[k])); toast("Restaurada la copia del " + shortDate(k)); } break; }
     case "ap-run": { S.settings.dayCap = Math.max(30, parseInt($("#ap-cap").value) || S.settings.dailyGoal); S.settings.restDay = +$("#ap-rest").value; save(); apPreview = autoPlan(); render(); break; }
     case "ap-apply": { if (!apPreview) break; let n = 0; apPreview.out.forEach(p => { const t = S.tasks.find(x => x.id === p.id); if (t && !t.done && !t.plan){ t.plan = p.day; n++; } }); apPreview = null; save(); render(); toast("Plan aplicado: " + n + " tareas repartidas. Las verás en Hoy cada día."); break; }
     case "ap-cancel": apPreview = null; render(); break;
@@ -4090,8 +4269,14 @@ function handleAct(act, a, e, task){
       if (v === q.ans){ qz.ok++; gainXP(1, true); } else if (c){ c.due = dkey(); c.reps = 0; }
       S.reviewLog[dkey()] = (S.reviewLog[dkey()]||0) + 1; save(); render(); break; }
     case "qz-next": if (qz){ qz.i++; qz.picked = null; render(); if (qz.i >= qz.qs.length) checkBadges(); } break;
-    case "coach-send": { const i = $("#coach-in"); const v = i.value; i.value = ""; coachAsk(v); break; }
-    case "coach-chip": coachAsk(a.dataset.q); break;
+    case "coach-send": { const i = $("#coach-in"); const v = i.value; i.value = ""; (aiReady() ? coachAskAI : coachAsk)(v); break; }
+    case "coach-chip": (aiReady() ? coachAskAI : coachAsk)(a.dataset.q); break;
+    case "ai-setup": openAiSetup(); break;
+    case "ai-save": { const k = $("#ai-key").value.trim(); if (k && k !== "••••••••") aiCfg.key = k; if (!aiCfg.key){ toast("Pega primero tu llave de Anthropic."); break; }
+      aiCfg.model = $("#ai-model").value; saveAiCfg(); aiClient = null; aiDailyErr = ""; closeModal(); render(); toast("Coach con IA activado. Tu primer consejo está en camino."); break; }
+    case "ai-remove": aiCfg = {}; saveAiCfg(); aiClient = null; closeModal(); render(); toast("Llave quitada de este dispositivo."); break;
+    case "ai-daily": aiDailyErr = ""; aiDailyGenerate(true); break;
+    case "ai-ask": { const q = a.dataset.q; go("coach"); setTimeout(() => coachAskAI(q), 30); break; }
     case "coach-clear": coachMsgs = []; saveCoach(); render(); break;
     case "coach-do": { const m = coachMsgs[+a.dataset.i], ac = m && m.acts && m.acts[+a.dataset.j]; if (ac) coachDo(ac[1], ac[2]); break; }
     case "sync-connect": { const v = $("#sync-token").value.trim(); if (!v){ toast("Pega primero el token."); break; } a.disabled = true; a.textContent = "Conectando…"; gistConnect(v); break; }

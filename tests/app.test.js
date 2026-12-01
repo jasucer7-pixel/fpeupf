@@ -50,7 +50,7 @@ function sampleV1() {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, opts));
     const page = await ctx.newPage();
     page.on("pageerror", e => errors.push(e.message));
-    page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|401/.test(m.text())) errors.push(m.text()); });
+    page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|401|CORS/.test(m.text())) errors.push(m.text()); });
     return { ctx, page };
   };
   const state = page => page.evaluate(() => JSON.parse(localStorage.getItem("segunda-mente-fpe-v1") || "{}"));
@@ -80,6 +80,40 @@ function sampleV1() {
     assert(s.tasks.length === 3 && s.notes.length === 1 && s.sessions.length === 2, "se perdieron datos");
     assert(s.tasks[0].plan === key(Date.now()), "la tarea de hoy no pasó a planificada");
     assert(s.xp > 0, "no se calcularon los puntos");
+  });
+
+  await test("actualizar la app nunca pierde datos (copia completa de una versión anterior)", async () => {
+    const { page } = await newPage();
+    await page.goto(BASE);
+    const now = Date.now(), d = sampleV1();
+    // un conjunto v4 completo e inventado: cada colección con contenido
+    Object.assign(d, { v: 4,
+      milestones: [{ id: "ms-en", stage: "idiomas", text: "Inglés C1", done: true, doneAt: now }],
+      letters: [{ id: "l1", text: "Hola futuro", created: now, openOn: "2099-01-01", opened: false }],
+      wins: [{ id: "w1", text: "Aprobé", ts: now }], events: [{ id: "e1", title: "Tutoría", date: key(now), start: "10:00", end: "11:00" }],
+      templates: [{ id: "tp1", subjectId: "s1", name: "Semana", items: [{ title: "Leer", dow: 1, est: 30, type: "lectura" }] }],
+      unlocks: { bosque: now }, ritualCount: 3, topics: [{ id: "tp", subjectId: "s1", name: "Tema 1", level: 2, notes: "Mis notas" }],
+      evals: [{ id: "ev1", subjectId: "s1", name: "Final", weight: 60, grade: 7, min: "" }], links: [{ id: "lk", subjectId: "s1", title: "Aula", url: "https://example.org" }],
+      habits: [{ id: "h-sueno", name: "Dormir" }], readings: [{ id: "rd", subjectId: "s1", title: "Rawls", pages: 100, read: 20, due: "" }],
+      freezes: 1, frozen: { "2026-01-01": true }, habitLog: { [key(now)]: { "h-sueno": true } }, challenges: {}, reviewLog: { [key(now)]: 5 }, topicUps: {},
+      cards: [{ id: "c1", subjectId: "s1", q: "¿Pareto?", a: "Eficiencia", due: key(now) }], timetable: [{ id: "tt", day: 1, subjectId: "s1", start: "09:00", end: "10:30" }],
+      journal: { [key(now)]: { good: "Bien" } }, reviews: { "2026-01-05": { good: "x" } }, rewards: [{ id: "rw", text: "Serie", cost: 60 }],
+      redeemed: [{ text: "Serie", cost: 60, ts: now }], badges: { primer: now }, xp: 999, spent: 60, goalDays: { [key(now)]: true },
+      control: [{ id: "ct", text: "Examen", v: "no" }], deleted: {} });
+    d.settings = Object.assign(d.settings, { why: "Mi porqué", dailyGoal: 90, focus: 50, lang: "es", accentTheme: "bosque" });
+    await page.evaluate(x => localStorage.setItem("segunda-mente-fpe-v1", x), JSON.stringify(d));
+    await page.reload();
+    await page.click('[data-act="energy"][data-v="media"]');
+    const s = await state(page);
+    for (const [k, v] of Object.entries(d)) {
+      if (Array.isArray(v)) v.forEach(item => assert(!item.id || (s[k] || []).some(y => y.id === item.id), `se perdió un elemento de ${k}`));
+      else if (v && typeof v === "object" && k !== "settings") Object.keys(v).forEach(kk => assert(s[k] && kk in s[k], `se perdió ${k}.${kk}`));
+      else if (k === "settings") Object.entries(v).forEach(([kk, vv]) => assert(JSON.stringify(s.settings[kk]) === JSON.stringify(vv), `cambió el ajuste ${kk}`));
+      else if (!["v", "updated"].includes(k)) assert(JSON.stringify(s[k]) === JSON.stringify(v), `cambió ${k}`);
+    }
+    assert(s.v >= 5, "no se actualizó el formato");
+    const pu = await page.evaluate(() => JSON.parse(localStorage.getItem("segunda-mente-preupdate") || "null"));
+    assert(pu && pu.from === 4 && JSON.parse(pu.data).xp === 999, "no se guardó la copia previa a la actualización");
   });
 
   await test("todas las secciones se abren sin errores", async () => {
@@ -243,6 +277,46 @@ function sampleV1() {
     assert(s.wheel.length === 1 && s.tasks.some(t => /Pequeño cambio/.test(t.title)), "no se guardó la revisión de rumbo");
     assert(s.badges["l-gym1"] && s.badges["l-wheel"], "no se desbloquearon los logros de vida");
     assert(s.routines.length === 2 && s.gymRoutines.length === 2, "faltan rutinas por defecto");
+  });
+
+  await test("coach con IA: consejo diario, chat y llave solo en el dispositivo (API simulada)", async () => {
+    const { ctx, page } = await newPage();
+    const calls = [];
+    const sse = text => [
+      ["message_start", { type: "message_start", message: { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } } }],
+      ["content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }],
+      ["content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } }],
+      ["content_block_stop", { type: "content_block_stop", index: 0 }],
+      ["message_delta", { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 5 } }],
+      ["message_stop", { type: "message_stop" }]
+    ].map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join("");
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
+    await ctx.route("https://api.anthropic.com/**", async r => {
+      const req = r.request();
+      if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+      const body = JSON.parse(req.postData()); calls.push({ headers: req.headers(), body });
+      const isDaily = /consejo de hoy|lunes/.test(body.messages[0].content);
+      return r.fulfill({ status: 200, headers: Object.assign({ "content-type": "text/event-stream" }, cors), body: sse(isDaily ? "Hoy **estudia** 50 min y entrena." : "Te recomiendo empezar por Lógica.") });
+    });
+    await page.goto(BASE);
+    await page.evaluate(d => { localStorage.setItem("segunda-mente-fpe-v1", d); localStorage.setItem("segunda-mente-ai", JSON.stringify({ key: "sk-ant-prueba", model: "claude-opus-5-5" })); }, JSON.stringify(sampleV1()));
+    await page.reload();
+    await page.waitForSelector("#ai-daily-text b", { timeout: 10000 });
+    assert(/estudia/.test(await page.$eval("#ai-daily-text", e => e.innerText)), "no apareció el consejo diario");
+    const c0 = calls[0];
+    assert(c0.headers["authorization"] === "Bearer sk-ant-prueba" || c0.headers["x-api-key"] === "sk-ant-prueba", "la llave no se envió en la cabecera");
+    assert((c0.headers["anthropic-beta"] || "").includes("server-side-fallback-2026-07-01"), "falta el beta de fallback");
+    assert(c0.body.model === "claude-opus-5-5" && c0.body.fallbacks === "default", "modelo o fallback incorrectos");
+    assert(/Alex/.test(c0.body.messages[0].content) && /coach/i.test(c0.body.system[0].text), "no se envió el contexto");
+    await page.click('.tab[data-go="coach"]');
+    await page.fill("#coach-in", "¿Qué estudio hoy?"); await page.click('[data-act="coach-send"]');
+    await page.waitForFunction(() => /Lógica/.test([...document.querySelectorAll(".msg.ai")].pop().innerText), null, { timeout: 10000 });
+    const n = calls.length;
+    await page.fill("#coach-in", "he ido al gimnasio 30 min"); await page.click('[data-act="coach-send"]');
+    assert(calls.length === n, "una orden local no debería llamar a la IA");
+    const stored = await page.evaluate(() => localStorage.getItem("segunda-mente-fpe-v1"));
+    assert(!stored.includes("sk-ant-prueba"), "la llave no debe guardarse con los datos sincronizados");
+    assert(JSON.parse(stored).aiDaily && Object.keys(JSON.parse(stored).aiDaily).length === 1, "el consejo diario no se guardó");
   });
 
   await test("catalán: la interfaz cambia de idioma", async () => {
