@@ -1,8 +1,17 @@
-# Segunda Mente FPE
+# Segunda Mente
 
 Web para organizar el estudio del grado en Filosofía, Política y Economía (UPF): motivarte, concentrarte más tiempo y no agobiarte.
 
 **Web:** https://jasucer7-pixel.github.io/fpeupf/ (se puede instalar en el móvil: «Añadir a pantalla de inicio»).
+
+## Vida
+Además de los estudios, la sección **Vida** ayuda a salir del piloto automático:
+- **Gimnasio**: registro de entrenos, rutinas con series, repeticiones y peso (y lo que levantaste la última vez), meta semanal, racha y marcas.
+- **Móvil**: tiempo de pantalla diario frente a tu objetivo, desconexiones cronometradas, contador de «ganas de cogerlo» y lista para configurar el móvil a tu favor.
+- **Rutinas**: mañana y noche con horario de levantarte y acostarte; aparecen en Hoy.
+- **Disfrutar**: tu lista de cosas que te gustan, meta semanal, sugerencias y valoración de lo que más disfrutas.
+- **Rumbo**: quién quieres ser, intención del mes, valores y una revisión mensual de 8 áreas de tu vida con un pequeño cambio semanal.
+- Las tareas tienen **área** (estudios, personal, salud, casa, ocio); el coach, los retos semanales, los logros y el calendario incluyen también la vida.
 
 ## Secciones
 - **Hoy**: meta diaria de minutos con anillo de progreso, tu porqué, racha, nivel y monedas; energía del día (limita cuántas tareas eliges); tareas de hoy; lo que se quedó pendiente (sin culpa); clases del día; tarjetas por repasar; fechas próximas; cierre del día.

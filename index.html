@@ -1,8 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2d55c8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="Organiza el estudio, concéntrate y no te agobies. Para FPE en la UPF.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="Estudios, rutina, gimnasio, desconexión y lo que te gusta. Tu segunda mente.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
-<title>Segunda Mente FPE</title>
+<title>Segunda Mente</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
@@ -488,6 +488,35 @@ section.vacation:not(:has(h2)){flex-direction:row;flex-wrap:wrap;align-items:cen
 .scatter .ax{fill:var(--muted);font-size:9px;font-family:var(--f-body)}
 .scatter .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
 .scatter .pt:hover{r:7}
+.weekdots{display:flex;gap:6px}
+.wdot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.wdot.on{background:var(--leaf);color:#fff}
+.wdot.today{outline:2px solid var(--accent)}
+.sets{display:flex;flex-direction:column;gap:6px}
+.setrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.setrow input{width:72px}
+.setrow .small.muted{min-width:56px}
+.grt summary{padding:6px 0}
+.grt[open]{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.offtime{font-family:var(--f-mono);font-size:2.6rem;font-variant-numeric:tabular-nums}
+.scr-ask{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:10px;padding:10px}
+.ltiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ltile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.ltile:hover{border-color:var(--accent)}
+.ltile .lt-l{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ltile b{font-family:var(--f-display);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.ltile .lt-s{font-size:.78rem;color:var(--muted)}
+.ltile.ok{border-color:var(--ok);background:var(--ok-soft)}
+.lifechips{display:flex;gap:8px;flex-wrap:wrap}
+.lc{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.lc.ok{border-color:var(--ok);background:var(--ok-soft)}
+.wheelf{display:flex;flex-direction:column;gap:8px}
+.wrow{display:grid;grid-template-columns:minmax(110px,170px) 1fr 28px;gap:10px;align-items:center;font-size:.88rem}
+.wrow input{width:100%;accent-color:var(--accent)}
+.wrow b{text-align:right;font-variant-numeric:tabular-nums}
+.wheelres .sb{position:relative}
+.wheelres .sb u{position:absolute;left:0;top:0;bottom:0;border-right:2px solid var(--muted);opacity:.6}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -545,6 +574,7 @@ const ICON = {
   star: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
   starOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
   calendario: svg('<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>'),
+  vida: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>',
@@ -587,9 +617,10 @@ const LEVELS = ["Estudiante de primero","Lector/a de Platón","Discípulo/a de A
 const DEFAULT_REWARDS = [["Un episodio de tu serie",60],["Merienda especial",40],["Tarde libre sin culpa",250],["Plan con amigos",150]];
 
 /* ================= state ================= */
-const defaultSettings = () => ({ focus:25, brk:5, longBrk:15, longEvery:4, autoNext:false, termStart:"2026-09-21", dailyGoal:120, why:"", theme:"auto", notify:false, sound:"", vol:0.4, dayCap:0, restDay:-1, lang:"es", ritual:true, accentTheme:"azul", gardenSkin:"normal", vacationUntil:"", trackExits:(typeof matchMedia === "function" ? !matchMedia("(pointer: coarse)").matches : true) });
-const defaultState = () => ({ v:4,
-  milestones:[], letters:[], wins:[], events:[], templates:[], unlocks:{}, ritualCount:0, updated:0, onboarded:false, name:"",
+const defaultSettings = () => ({ focus:25, brk:5, longBrk:15, longEvery:4, autoNext:false, termStart:"2026-09-21", dailyGoal:120, why:"", theme:"auto", notify:false, sound:"", vol:0.4, dayCap:0, restDay:-1, lang:"es", ritual:true, gymGoal:3, screenGoal:150, joyGoal:3, wakeTime:"07:30", bedTime:"23:30", values:[], identity:"", accentTheme:"azul", gardenSkin:"normal", vacationUntil:"", trackExits:(typeof matchMedia === "function" ? !matchMedia("(pointer: coarse)").matches : true) });
+const defaultState = () => ({ v:5,
+  milestones:[], letters:[], wins:[], events:[], templates:[], unlocks:{}, ritualCount:0,
+  workouts:[], gymRoutines:defaultGymRoutines(), offline:[], routines:defaultRoutines(), joys:[], joyLog:[], wheel:[], screen:{}, urges:{}, phoneSetup:{}, routineLog:{}, intentions:{}, updated:0, onboarded:false, name:"",
   topics:[], evals:[], links:[], habits:[], readings:[], freezes:0, frozen:{}, habitLog:{}, challenges:{}, reviewLog:{}, topicUps:{},
   subjects:[], tasks:[], notes:[], sessions:[], checkins:{}, control:[],
   cards:[], timetable:[], journal:{}, reviews:{}, rewards:[], redeemed:[], badges:{}, xp:0, spent:0, goalDays:{},
@@ -597,8 +628,8 @@ const defaultState = () => ({ v:4,
 function migrate(raw){
   const s = Object.assign(defaultState(), raw || {});
   s.settings = Object.assign(defaultSettings(), (raw && raw.settings) || {});
-  ["subjects","tasks","notes","sessions","control","cards","timetable","rewards","redeemed","topics","evals","links","habits","readings","milestones","letters","wins","events","templates"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
-  ["checkins","journal","reviews","badges","goalDays","deleted","habitLog","challenges","reviewLog","topicUps","frozen","unlocks"].forEach(k => { if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {}; });
+  ["subjects","tasks","notes","sessions","control","cards","timetable","rewards","redeemed","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ["checkins","journal","reviews","badges","goalDays","deleted","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions"].forEach(k => { if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {}; });
   s.subjects.forEach(x => { if (x.weekly == null) x.weekly = 4; });
   if ((raw && raw.v || 1) < 2){
     // v1 → v2: "today" flag becomes a planned date; seed XP from history so nothing is lost
@@ -617,13 +648,19 @@ function migrate(raw){
     if (!s.milestones.length) s.milestones = defaultMilestones();
     s.v = 4;
   }
+  if ((raw && raw.v || 1) < 5){
+    // v4 → v5: life areas. Default routines come from defaultState with fixed ids; put the new Hoy cards near the top.
+    const o = s.settings.hoyOrder;
+    if (Array.isArray(o) && o.length && !o.includes("routine")){ const i = Math.max(0, o.indexOf("hero")) + 1; o.splice(i, 0, "routine", "life"); }
+    s.v = 5;
+  }
   return s;
 }
 let S = defaultState();
 let loadFailed = false;
 try { const raw = localStorage.getItem(LS); if (raw) S = migrate(JSON.parse(raw)); } catch(e){ loadFailed = true; console.error("No se pudieron cargar los datos", e); }
 let dbRef = null, saveT = null, syncMode = "local", downloads = null;
-const idSet = st => { const o = new Set(); ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates"].forEach(k => (st[k]||[]).forEach(x => x && x.id && o.add(x.id))); return o; };
+const idSet = st => { const o = new Set(); ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"].forEach(k => (st[k]||[]).forEach(x => x && x.id && o.add(x.id))); return o; };
 let known = idSet(S);
 function save(){
   if (loadFailed){ toast("No he podido leer tus datos guardados; no sobrescribo nada. Recarga la página."); return; }
@@ -738,9 +775,9 @@ async function connect(){
 }
 
 /* ================= routing ================= */
-const VIEWS = ["calendario","camino","hoy","foco","plan","coach","repasar","mente","progreso","calma","asignatura","guia"];
-const NAV = [["hoy","Hoy"],["foco","Foco"],["plan","Plan"],["calendario","Calendario"],["coach","Coach"],["repasar","Repasar"],["mente","Mente"],["progreso","Progreso"],["camino","Mi camino"],["calma","Calma"]];
-const MOBILE = ["hoy","foco","plan","coach"];
+const VIEWS = ["vida","calendario","camino","hoy","foco","plan","coach","repasar","mente","progreso","calma","asignatura","guia"];
+const NAV = [["hoy","Hoy"],["vida","Vida"],["foco","Foco"],["plan","Plan"],["calendario","Calendario"],["coach","Coach"],["repasar","Repasar"],["mente","Mente"],["progreso","Progreso"],["camino","Mi camino"],["calma","Calma"]];
+const MOBILE = ["hoy","vida","foco","plan"];
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hoy";
 function go(v){ view = v; if (location.hash.slice(1) !== v) { try{ history.replaceState(null,"","#"+v);}catch(e){ location.hash = v; } } closeModal(); render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== view){ view = v; render(); } });
@@ -792,7 +829,7 @@ function weekMinBySubject(){ const m = monday(), o = {}; S.sessions.filter(s => 
 function renderRail(){
   const dc = dueCards().length, lv = level();
   const item = (v, l, cls="") => `<button class="tab ${cls}" data-go="${v}" ${view===v?'aria-current="page"':''}>${ICON[v]}${l}${v==="repasar" && dc ? `<span class="badge">${dc}</span>`:""}</button>`;
-  $("#rail").innerHTML = `<div class="brand">Segunda Mente<small>FPE · UPF</small></div>
+  $("#rail").innerHTML = `<div class="brand">Segunda Mente<small>Estudios y vida</small></div>
     ${NAV.map(([v,l]) => item(v, l, MOBILE.includes(v) ? "" : "desk")).join("")}
     <button class="tab mob" data-act="more" ${!MOBILE.includes(view)?'aria-current="page"':''}>${ICON.more}Más${dc?`<span class="badge">${dc}</span>`:""}</button>
     <div class="rail-foot">
@@ -810,7 +847,7 @@ function render(){
   const fab = $(".fab"); if (fab) fab.hidden = view === "coach" || !S.onboarded;
   const el = $("#view");
   if (!S.onboarded) { el.innerHTML = vOnboard(); return; }
-  el.innerHTML = ({hoy:vHoy, calendario:vCalendario, camino:vCamino, guia:vGuia, asignatura:vAsig, coach:vCoach, foco:vFoco, plan:vPlan, repasar:vRepasar, mente:vMente, progreso:vProgreso, calma:vCalma})[view]();
+  el.innerHTML = ({hoy:vHoy, vida:vVida, calendario:vCalendario, camino:vCamino, guia:vGuia, asignatura:vAsig, coach:vCoach, foco:vFoco, plan:vPlan, repasar:vRepasar, mente:vMente, progreso:vProgreso, calma:vCalma})[view]();
   if (view === "foco") paintTimer();
   if (view === "mente" || view === "coach") { const c = $(".chat"); if (c) c.scrollTop = c.scrollHeight; }
   paintSync();
@@ -835,6 +872,7 @@ function taskRow(t, opts={}){
       <span class="sub"><span class="row" style="gap:5px"><span class="dot" style="background:${subjColor(t.subjectId)}"></span>${esc(subjName(t.subjectId))}</span>
       ${t.type && t.type!=="tarea" ? `<span class="pill ${t.type}">${TYPES[t.type]}</span>`:""}
       ${(() => { const r = realMin(t); return r ? `<span title="Tiempo real / estimado">${r}${t.est ? " / " + t.est : ""} min</span>` : t.est ? `<span>${t.est} min</span>` : ""; })()}
+      ${taskArea(t) !== "estudio" ? `<span class="pill" style="background:color-mix(in srgb, ${AREAS[taskArea(t)][1]} 15%, var(--surface));color:var(--ink)">${AREAS[taskArea(t)][0]}</span>` : ""}
       ${t.repeat ? `<span title="Se repite cada semana">semanal</span>`:""}
       ${t.checklist && t.checklist.length ? `<span title="Pasos hechos">${clDone(t)}/${t.checklist.length} pasos</span>`:""}
       ${di && !t.done ? `<span class="due ${di.cls}">${t.type==="examen"?"examen ":"vence "}${di.txt}</span>`:""}
@@ -853,7 +891,7 @@ function subjOptions(sel, withNone=true){
 /* ================= onboarding ================= */
 let obPicked = [];
 function vOnboard(){
-  return `<header class="top"><div><div class="meta">FPE · Universitat Pompeu Fabra</div><h1>Tu segunda mente para estudiar</h1></div></header>
+  return `<header class="top"><div><div class="meta">Estudios, rutina y vida · FPE UPF</div><h1>Tu segunda mente</h1></div></header>
   <div class="card"><p>Aquí vacías la cabeza, decides <b>una cosa a la vez</b> y estudias en bloques cortos que suman puntos, niveles y logros. Empecemos por lo básico; todo se puede cambiar después.</p>
     <label class="f">¿Cómo te llamo? (opcional)<input type="text" id="ob-name" value="${esc(S.name)}" placeholder="Tu nombre" autocomplete="given-name"></label>
     <label class="f">¿Por qué estudias esto? Te lo recordaré cuando flaquees.<input type="text" id="ob-why" value="${esc(S.settings.why)}" placeholder="Ej.: quiero entender cómo funciona el mundo y trabajar en políticas públicas"></label></div>
@@ -895,6 +933,8 @@ function vHoy(){
   const goalMsg = vacationActive() ? "Hoy no hay meta: estás de vacaciones." : mToday >= goal ? "Meta cumplida. Todo lo que sumes ahora es extra." : mToday === 0 ? `Un primer bloque de ${S.settings.focus} min y ya estás en marcha.` : `Te faltan ${left} min: ${Math.ceil(left/S.settings.focus)} bloque${Math.ceil(left/S.settings.focus)>1?"s":""} de ${S.settings.focus}.`;
   const B = {
     liga: leagueCard(),
+    routine: hoyRoutineBlock(),
+    life: hoyLifeBlock(),
     agenda: todayEventsBlock(),
     hero: `${letterReadyBanner()}${vacationActive() ? `<section class="card vacation"><div><b>Modo vacaciones hasta el ${shortDate(S.settings.vacationUntil)}.</b><p class="small muted">Tu racha está protegida y los retos en pausa. Descansa de verdad: también es parte de estudiar bien.</p></div><button class="btn sm" data-act="vac-off">Volver a estudiar</button></section>` : overloadBanner()}${syncBanner()}<section class="card hero"><div class="goal">${goalRing(mToday, goal)}
     <div class="info">
@@ -1023,7 +1063,7 @@ function paintTimer(){
   if (zt) zt.textContent = fmt(shown);
   if (prg) prg.setAttribute("stroke-dashoffset", String(276.46 * (fl ? 1 - Math.min(1, (T.total - left)/5400) : 1 - left / (T.total||1))));
   const gp = $("#gp"); if (gp) gp.setAttribute("transform", `translate(20 37) scale(${(fl ? Math.min(1, Math.max(.4, (T.total - left)/4200)) : Math.max(.4, 1 - left/(T.total||1))).toFixed(3)}) translate(-20 -37)`);
-  document.title = T.running ? fmt(shown) + (T.mode==="focus" ? " · Foco" : " · Pausa") : "Segunda Mente FPE";
+  document.title = T.running ? fmt(shown) + (T.mode==="focus" ? " · Foco" : " · Pausa") : "Segunda Mente";
 }
 function renderZen(){
   if (!zen){ $("#zen-root").innerHTML = ""; return; }
@@ -1134,7 +1174,7 @@ setInterval(() => {
 }, 1000);
 
 /* ================= PLAN ================= */
-let planTab = "lista", planFilter = "", planEdit = false, showDone = false, weekOff = 0;
+let planArea = "", planTab = "lista", planFilter = "", planEdit = false, showDone = false, weekOff = 0;
 function vPlan(){
   const pend = S.tasks.filter(t => !t.done).length;
   const tabs = [["lista","Lista"],["semana","Semana"],["mes","Calendario"],["trimestre","Trimestre"],["prioridades","Prioridades"],["examenes","Exámenes"],["horario","Horario"],["asignaturas","Asignaturas"]];
@@ -1147,6 +1187,7 @@ function newTaskForm(){
     <input type="text" id="nt-title" placeholder="Ej.: Leer capítulo 3 de Rawls, problemas tema 4, ensayo sobre Hobbes…">
     <div class="row">
       <label class="f">Asignatura<select id="nt-subj">${subjOptions(planFilter)}</select></label>
+      <label class="f">Área<select id="nt-area">${Object.entries(AREAS).map(([k,[l]]) => `<option value="${k}"${(planFilter ? "estudio" : planArea || "personal") === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="f">Tipo<select id="nt-type">${Object.entries(TYPES).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
     </div>
     <div class="row">
@@ -1159,12 +1200,13 @@ function newTaskForm(){
   </section>`;
 }
 function vPlanLista(){
-  const list = S.tasks.filter(t => !planFilter || t.subjectId === planFilter);
+  const list = S.tasks.filter(t => (!planFilter || t.subjectId === planFilter) && (!planArea || taskArea(t) === planArea));
   const pend = list.filter(t => !t.done).sort(byDue), done = list.filter(t => t.done).sort((a,b) => (b.doneAt||0)-(a.doneAt||0));
   const g = {late:[], week:[], later:[], none:[]};
   pend.forEach(t => { if (!t.due) g.none.push(t); else { const n = dueInfo(t.due).n; (n < 0 ? g.late : n <= 7 ? g.week : g.later).push(t); } });
   const block = (title, arr) => arr.length ? `<div class="group-h">${title}</div><div class="tasks">${arr.map(t => taskRow(t, {split:true, del:true, showPlan:true})).join("")}</div>` : "";
-  return `<div class="row"><button class="chip" data-act="plan-filter" data-v="" aria-pressed="${!planFilter}">Todas</button>${S.subjects.map(s => {
+  return `<div class="row"><span class="small muted">Área:</span><button class="chip" data-act="plan-area" data-v="" aria-pressed="${!planArea}">Todas</button>${Object.entries(AREAS).map(([k,[l,c]]) => `<button class="chip" data-act="plan-area" data-v="${k}" aria-pressed="${planArea === k}"><span class="dot" style="background:${c}"></span>${l}</button>`).join("")}</div>
+  <div class="row"><button class="chip" data-act="plan-filter" data-v="" aria-pressed="${!planFilter}">Todas</button>${S.subjects.map(s => {
         const n = S.tasks.filter(t => t.subjectId===s.id && !t.done).length;
         return `<button class="chip" data-act="plan-filter" data-v="${s.id}" aria-pressed="${planFilter===s.id}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}${n?` <span class="muted">${n}</span>`:""}</button>`; }).join("")}</div>
   ${newTaskForm()}
@@ -1467,6 +1509,8 @@ function vProgreso(){
     <div class="badges">${BADGES.map(([id,n,d]) => `<div class="bdg${S.badges[id]?" got":""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div>
     <div class="group-h">Secretos · ${SECRET_BADGES.filter(b => S.badges[b[0]]).length} de ${SECRET_BADGES.length}</div>
     <div class="badges">${SECRET_BADGES.map(([id,n,d]) => S.badges[id] ? `<div class="bdg got"><b>${esc(n)}</b><span>${esc(d)}</span></div>` : `<div class="bdg secret"><b>???</b><span>Logro secreto: sigue estudiando para descubrirlo</span></div>`).join("")}</div>
+    <div class="group-h">Vida · ${LIFE_BADGES.filter(b => S.badges[b[0]]).length} de ${LIFE_BADGES.length}</div>
+    <div class="badges">${LIFE_BADGES.map(([id,n,d]) => `<div class="bdg${S.badges[id]?" got":""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div>
     <div class="group-h">De este trimestre</div>
     <div class="badges">${seasonBadges().map(([id,n,d]) => `<div class="bdg${S.badges[id]?" got":""}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div></section>
 
@@ -1701,8 +1745,14 @@ const CH_POOL = [
   ["hab4","Cumple todos tus hábitos 4 días",4,12,"habitDays"],
   ["topics3","Sube de nivel 3 temas",3,12,"topicUps"],
   ["early2","Termina un bloque antes de las 10:00 dos días",2,10,"early"],
-  ["review1","Haz la revisión semanal",1,10,"review"]
+  ["review1","Haz la revisión semanal",1,10,"review"],
+  ["gym3","Entrena 3 días esta semana",3,15,"gym"],
+  ["screen5","5 días por debajo de tu objetivo de móvil",5,15,"screenOk"],
+  ["joy2","Haz 2 cosas que te gusten",2,12,"joy"],
+  ["rut5","Completa la rutina de mañana 5 días",5,12,"routineDays"],
+  ["off3","Desconecta del móvil 3 horas",180,12,"offline"]
 ];
+const LIFE_CH = ["gym3","screen5","joy2","rut5","off3"];
 function weekStats(){
   const m = monday(), mt = parseD(m).getTime(), today = dkey();
   const ses = S.sessions.filter(s => s.ts >= mt);
@@ -1710,7 +1760,9 @@ function weekStats(){
   return {days:new Set(ses.map(s => dkey(new Date(s.ts)))).size, min:ses.reduce((a,s) => a + s.min, 0), goals:wk.filter(k => S.goalDays[k]).length,
     deep:ses.filter(s => s.min >= 50).length, cards:wk.reduce((a,k) => a + (S.reviewLog[k]||0), 0), tasks:S.tasks.filter(t => t.done && (t.doneAt||0) >= mt).length,
     habitDays:S.habits.length ? wk.filter(k => S.habits.every(h => habitDone(h.id, k))).length : 0, topicUps:wk.reduce((a,k) => a + (S.topicUps[k]||0), 0),
-    early:new Set(ses.filter(s => new Date(s.ts).getHours() < 10).map(s => dkey(new Date(s.ts)))).size, review:S.reviews[m] ? 1 : 0};
+    early:new Set(ses.filter(s => new Date(s.ts).getHours() < 10).map(s => dkey(new Date(s.ts)))).size, review:S.reviews[m] ? 1 : 0,
+    gym:wDays(weekWorkouts(0)), screenOk:wk.filter(k => S.screen[k] != null && S.screen[k] <= (S.settings.screenGoal || 150)).length, joy:weekJoys().length,
+    routineDays:(() => { const r = S.routines.find(x => x.when === "manana"); return r ? wk.filter(k => rtComplete(r, k)).length : 0; })(), offline:offWeek()};
 }
 function weekChallenges(){
   const m = monday(); let out;
@@ -1721,11 +1773,14 @@ function weekChallenges(){
     let h = 7; for (const c of m) h = (h*31 + c.charCodeAt(0)) >>> 0;
     const pool = CH_POOL.filter(c => (c[0] !== "hab4" || S.habits.length) && (c[0] !== "topics3" || S.topics.length) && (c[0] !== "cards40" || S.cards.length >= 10));
     out = [];
-    while (out.length < 3 && pool.length){ h = (Math.imul(h, 1103515245) + 12345) >>> 0; out.push(pool.splice(h % pool.length, 1)[0]); }
+    // one life challenge and two study ones each week
+    const life = pool.filter(c => LIFE_CH.includes(c[0])), study = pool.filter(c => !LIFE_CH.includes(c[0]));
+    const take = (arr, n) => { while (n-- > 0 && arr.length){ h = (Math.imul(h, 1103515245) + 12345) >>> 0; out.push(arr.splice(h % arr.length, 1)[0]); } };
+    take(life, 1); take(study, 3 - out.length);
     S.challenges[m] = Object.assign({}, S.challenges[m], {_set: out.map(c => c[0]).join(",")});
   }
   const ws = weekStats(), claimed = S.challenges[m] || {};
-  return out.map(([id, name, goal, reward, key]) => ({id, name, goal, reward, val:Math.min(goal, ws[key]), raw:ws[key], claimed:!!claimed[id], fmt:key === "min" ? fmtMin : (x => x)}));
+  return out.map(([id, name, goal, reward, key]) => ({id, name, goal, reward, val:Math.min(goal, ws[key]), raw:ws[key], claimed:!!claimed[id], fmt:key === "min" || key === "offline" ? fmtMin : (x => x)}));
 }
 function challengesCard(full){
   if (vacationActive()) return `<section class="card"><div class="card-h"><h2>Retos de la semana</h2></div><p class="empty">En pausa mientras estás de vacaciones.</p></section>`;
@@ -1977,8 +2032,8 @@ function openTopic(id){
 }
 
 /* ================= v6: Hoy personalizable ================= */
-const HOY_BLOCKS = [["hero","Meta del día y motivación"],["coach","Consejo del coach"],["energy","¿Cómo llegas hoy?"],["rolled","Lo que se quedó pendiente"],["today","Lo de hoy"],["readings","Lecturas"],["agenda","Eventos de hoy"],["habretos","Hábitos y retos"],["liga","Tú contra tu semana pasada"],["classes","Clases y repaso de tarjetas"],["upcoming","Fechas próximas y tu semana"],["journal","Cierre del día"],["quote","Cita del día"]];
-const HOY_MIN = ["hero","rolled","today"];
+const HOY_BLOCKS = [["hero","Meta del día y motivación"],["routine","Rutina de mañana o de noche"],["life","Tu vida esta semana"],["coach","Consejo del coach"],["energy","¿Cómo llegas hoy?"],["rolled","Lo que se quedó pendiente"],["today","Lo de hoy"],["readings","Lecturas"],["agenda","Eventos de hoy"],["habretos","Hábitos y retos"],["liga","Tú contra tu semana pasada"],["classes","Clases y repaso de tarjetas"],["upcoming","Fechas próximas y tu semana"],["journal","Cierre del día"],["quote","Cita del día"]];
+const HOY_MIN = ["hero","routine","rolled","today"];
 function hoyOrder(){
   const o = (S.settings.hoyOrder || []).filter(k => HOY_BLOCKS.some(b => b[0] === k));
   HOY_BLOCKS.forEach(([k]) => { if (!o.includes(k)) o.push(k); });
@@ -2091,6 +2146,13 @@ function vGuia(){
       <div class="step"><div class="body"><b>Al acabar el día (2 min)</b><div class="small muted">En Hoy: cierre del día y elige por qué tarea empezarás mañana. Así no decides con la cabeza cansada.</div></div><button class="btn sm" data-act="guide-journal">Cierre</button></div>
       <div class="step"><div class="body"><b>El domingo (10 min)</b><div class="small muted">Revisión semanal en Progreso y Plan, Semana, Planificar automáticamente. Cobra tus retos y canjea una recompensa.</div></div><button class="btn sm" data-go="progreso">Progreso</button></div>
     </div></section>
+  <section class="card"><h2>Tu vida, no solo tus estudios</h2>
+    <ul class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+      <li><b>Cada mañana y cada noche</b>: tu rutina aparece en Hoy. Pocos pasos, siempre los mismos.</li>
+      <li><b>Cada día</b>: apunta cuánto usaste el móvil ayer y, cuando estés con algo que te gusta, pulsa «Desconectar del móvil».</li>
+      <li><b>Cada semana</b>: tus entrenos (meta en Gimnasio) y al menos un par de cosas que te gusten (Disfrutar).</li>
+      <li><b>Cada mes</b>: la revisión de rumbo en Vida, con una intención y un pequeño cambio. Así dejas de ir en automático.</li></ul>
+    <div class="row"><button class="btn sm" data-go="vida">Ir a Vida</button></div></section>
   <section class="card"><h2>Antes de un examen</h2>
     <ol class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
       <li>Apúntalo en Plan con el tipo Examen y crea el plan de repaso espaciado.</li>
@@ -2296,7 +2358,7 @@ function seasonBadges(){
     ["t-" + k + "-100", "Cien horas · " + lab, "100 horas de foco en un trimestre", () => mins >= 6000]
   ];
 }
-const allBadges = () => [...BADGES, ...SECRET_BADGES, ...seasonBadges()];
+const allBadges = () => [...BADGES, ...LIFE_BADGES, ...SECRET_BADGES, ...seasonBadges()];
 
 // ---- carta a tu yo futuro
 const termEnd = () => addDays(S.settings.termStart || "2026-09-21", 13*7);
@@ -2414,6 +2476,9 @@ function itemsOn(k){
     else out.timed.push({kind:"event", id:e.id, title:e.title, color, s:toMin(e.start), e:Math.max(toMin(e.start) + 15, toMin(e.end || e.start) || toMin(e.start) + 60)}); });
   if (tw >= 1 && tw <= 10) S.timetable.filter(c => +c.day === dw).forEach(c => out.timed.push({kind:"class", id:c.id, title:subjName(c.subjectId) + (c.room ? " · " + c.room : ""), color:subjColor(c.subjectId), s:toMin(c.start), e:toMin(c.end)}));
   S.sessions.filter(x => dkey(new Date(x.ts)) === k).forEach(x => { const end = new Date(x.ts), e = end.getHours()*60 + end.getMinutes(); out.timed.push({kind:"session", id:x.id, title:"Foco · " + subjName(x.subjectId) + " · " + x.min + " min", color:subjColor(x.subjectId), s:Math.max(0, e - x.min), e:Math.max(e, 1)}); });
+  S.workouts.filter(w => w.date === k).forEach(w => { const nm = (w.name || WK_TYPES[w.type] || "Entreno") + " · " + w.min + " min";
+    if (w.ts && dkey(new Date(w.ts)) === k){ const end = new Date(w.ts), e = end.getHours()*60 + end.getMinutes(); out.timed.push({kind:"workout", id:w.id, title:nm, color:"var(--leaf)", s:Math.max(0, e - w.min), e:Math.max(e, 15)}); }
+    else out.allday.push({kind:"workout", id:w.id, title:nm, color:"var(--leaf)"}); });
   S.tasks.filter(t => t.due === k && !t.done).forEach(t => out.allday.push({kind:"due", id:t.id, title:(TYPES[t.type] || "Fecha") + ": " + t.title, color:t.type === "examen" ? "var(--danger)" : t.type === "entrega" ? "var(--warn)" : subjColor(t.subjectId)}));
   S.tasks.filter(t => t.plan === k && t.due !== k).forEach(t => out.allday.push({kind:"plan", id:t.id, title:t.title, color:subjColor(t.subjectId), done:t.done}));
   out.timed.sort((a,b) => a.s - b.s);
@@ -2635,6 +2700,12 @@ const CA = {
 "Día normal: tres cosas como mucho. Lo que no salga, mañana.":"Dia normal: tres coses com a molt. El que no surti, demà.","Escribe tu porqué: te ayudará los días difíciles":"Escriu el teu perquè: t'ajudarà els dies difícils",
 "Dormir, moverte y desconectar también es estudiar mejor.":"Dormir, moure't i desconnectar també és estudiar millor.","Dormir 7 horas o más":"Dormir 7 hores o més","Moverme 30 minutos":"Moure'm 30 minuts","Leer noticias internacionales 10 min":"Llegir notícies internacionals 10 min","Primera hora del día sin móvil":"Primera hora del dia sense mòbil",
 "Nada con fecha en dos semanas. Buen momento para adelantar lecturas.":"Res amb data en dues setmanes. Bon moment per avançar lectures.","Tu coach:":"El teu coach:",
+"Vida":"Vida","Resumen":"Resum","Gimnasio":"Gimnàs","Móvil":"Mòbil","Rutinas":"Rutines","Disfrutar":"Gaudir","Rumbo":"Rumb","Tu vida esta semana":"La teva vida aquesta setmana","Rutina de mañana":"Rutina de matí","Rutina de noche":"Rutina de nit","Editar pasos":"Editar passos",
+"Registrar un entreno":"Registrar un entrenament","Entrenar con una rutina":"Entrenar amb una rutina","Mis rutinas":"Les meves rutines","Últimos entrenos":"Últims entrenaments","Tus marcas":"Les teves marques","Guardar entreno":"Desar entrenament","Terminar entreno":"Acabar entrenament","He entrenado hoy":"Avui he entrenat",
+"Desconexión":"Desconnexió","Empezar desconexión":"Començar desconnexió","Volver al móvil":"Tornar al mòbil","Tiempo de pantalla":"Temps de pantalla","Ganas de cogerlo":"Ganes d'agafar-lo","Me han dado ganas de cogerlo":"M'han vingut ganes d'agafar-lo","Configura tu móvil a tu favor":"Configura el mòbil al teu favor",
+"Cosas que me gustan":"Coses que m'agraden","Lo que has hecho":"El que has fet","Lo que más disfrutas":"El que més gaudeixes","¿Qué hago hoy que me guste?":"Què faig avui que m'agradi?","Algo que me guste hoy":"Alguna cosa que m'agradi avui","Desconectar del móvil":"Desconnectar del mòbil",
+"¿Quién quieres ser?":"Qui vols ser?","Intención del mes":"Intenció del mes","Mis valores":"Els meus valors","Revisión de rumbo":"Revisió de rumb","Hacer la revisión":"Fer la revisió","Guardar revisión":"Desar revisió","¿Vas en automático?":"Vas en automàtic?","Tu horario base":"El teu horari base","Área":"Àrea",
+"Estudios":"Estudis","Salud y deporte":"Salut i esport","Casa y gestiones":"Casa i gestions","Ocio":"Oci",
 "Lun":"Dl","Mar":"Dt","Mié":"Dc","Jue":"Dj","Vie":"Dv","Sáb":"Ds","Dom":"Dg","Semana sobrecargada":"Setmana sobrecarregada"
 };
 const CA_RX = [
@@ -2682,6 +2753,281 @@ function setupLang(){
   translateNode(document.body);
 }
 
+/* ================= v9: VIDA ================= */
+const AREAS = {estudio:["Estudios","var(--accent)"], personal:["Personal","#8b3fd9"], salud:["Salud y deporte","#2f9e5b"], casa:["Casa y gestiones","#b88a00"], ocio:["Ocio","#d02f74"]};
+const taskArea = t => t.area || (t.subjectId || (t.type && t.type !== "tarea") ? "estudio" : "personal");
+let vidaTab = "resumen";
+const VIDA_TABS = [["resumen","Resumen"],["gimnasio","Gimnasio"],["movil","Móvil"],["rutinas","Rutinas"],["disfrutar","Disfrutar"],["rumbo","Rumbo"]];
+const hm2 = m => m >= 60 ? Math.floor(m/60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
+
+// ---------- gimnasio
+const WK_TYPES = {fuerza:"Fuerza", cardio:"Cardio", deporte:"Deporte", clase:"Clase dirigida", caminar:"Caminar o correr", otro:"Otro"};
+const FEEL = [[1,"Duro"],[2,"Normal"],[3,"Genial"]];
+function defaultGymRoutines(){
+  const mk = (id, name, list) => ({id, name, exercises:list.map(([n,s,r], i) => ({id:id + "-" + i, name:n, sets:s, reps:r}))});
+  return [mk("gr-a", "Cuerpo completo A", [["Sentadilla",3,8],["Press de banca",3,8],["Remo con barra",3,10],["Plancha (segundos)",3,40]]),
+          mk("gr-b", "Cuerpo completo B", [["Peso muerto rumano",3,8],["Press militar",3,8],["Jalón al pecho",3,10],["Zancadas",3,10]])];
+}
+const weekWorkouts = (off = 0) => { const m = addDays(monday(), off*7), e = addDays(m, 7); return S.workouts.filter(w => w.date >= m && w.date < e); };
+const wDays = list => new Set(list.map(w => w.date)).size;
+function gymStreak(){
+  const g = S.settings.gymGoal || 3; let n = wDays(weekWorkouts(0)) >= g ? 1 : 0, off = -1;
+  while (wDays(weekWorkouts(off)) >= g){ n++; off--; }
+  return n;
+}
+function lastFor(name){
+  const n = norm(name);
+  for (const w of S.workouts.slice().sort((a,b) => (b.ts||0) - (a.ts||0))) { const ex = (w.exercises||[]).find(x => norm(x.name) === n && (x.kg || x.reps)); if (ex) return {date:w.date, ex}; }
+  return null;
+}
+let gymSes = null; try { gymSes = JSON.parse(localStorage.getItem("segunda-mente-gym")) || null; } catch(e){}
+const saveGymSes = () => { try { gymSes ? localStorage.setItem("segunda-mente-gym", JSON.stringify(gymSes)) : localStorage.removeItem("segunda-mente-gym"); } catch(e){} };
+function vGym(){
+  const g = S.settings.gymGoal || 3, wk = weekWorkouts(0), done = wDays(wk), m = monday();
+  if (gymSes) return gymSessionView();
+  const records = {}; S.workouts.forEach(w => (w.exercises||[]).forEach(x => { const kg = parseFloat(x.kg) || 0; if (kg && (!records[x.name] || kg > records[x.name].kg)) records[x.name] = {kg, date:w.date}; }));
+  return `<section class="card hero"><div class="card-h"><h2>Esta semana: ${done} de ${g} entrenos</h2><label class="row small" style="gap:6px">Meta <select id="gym-goal" style="width:auto">${[1,2,3,4,5,6].map(v => `<option value="${v}"${v === g ? " selected" : ""}>${v} días</option>`).join("")}</select></label></div>
+    <div class="weekdots">${[...Array(7)].map((_,i) => { const k = addDays(m, i), on = wk.some(w => w.date === k); return `<span class="wdot${on ? " on" : ""}${k === dkey() ? " today" : ""}" title="${cap1(DOW[parseD(k).getDay()])}">${DOW_S[parseD(k).getDay()].slice(0,1)}</span>`; }).join("")}</div>
+    <p class="small">${done >= g ? "Meta de la semana cumplida. Tu cuerpo y tu cabeza lo agradecen." : `Te ${g - done === 1 ? "falta 1 día" : "faltan " + (g - done) + " días"} para tu meta.`} ${gymStreak() ? `Racha: <b>${gymStreak()} semana${gymStreak() > 1 ? "s" : ""}</b> cumpliendo.` : ""} Cada entreno suma 30 XP.</p></section>
+  <div class="grid2">
+  <section class="card"><h2>Registrar un entreno</h2>
+    <div class="row"><label class="f">Tipo<select id="wk-type">${Object.entries(WK_TYPES).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select></label><label class="f">Minutos<input type="number" id="wk-min" min="5" step="5" value="60"></label><label class="f">Día<input type="date" id="wk-date" value="${dkey()}"></label></div>
+    <div class="f"><span>¿Qué tal?</span><div class="seg" role="group">${FEEL.map(([v,l]) => `<button data-act="wk-feel" data-v="${v}" aria-pressed="${wkFeel === v}">${l}</button>`).join("")}</div></div>
+    <input type="text" id="wk-note" placeholder="Nota (opcional): qué hiciste, cómo te sentiste">
+    <button class="btn primary" data-act="wk-save" style="align-self:flex-start">Guardar entreno</button></section>
+  <section class="card"><h2>Entrenar con una rutina</h2><p class="small muted">Apunta series, repeticiones y peso mientras entrenas; la próxima vez verás qué levantaste.</p>
+    ${S.gymRoutines.map(r => `<div class="task" data-grid="${r.id}"><div class="body"><span class="t" style="cursor:default">${esc(r.name)}</span><span class="sub">${r.exercises.map(x => esc(x.name)).join(" · ")}</span></div><button class="btn sm primary" data-act="gs-start">${ICON.play} Empezar</button></div>`).join("") || `<p class="empty">Crea tu primera rutina abajo.</p>`}</section>
+  </div>
+  <section class="card"><div class="card-h"><h2>Mis rutinas</h2><button class="btn ghost sm" data-act="gr-new">+ Nueva rutina</button></div>
+    ${S.gymRoutines.map(r => `<details class="grt" data-grid="${r.id}"><summary><b>${esc(r.name)}</b> <span class="small muted">${r.exercises.length} ejercicios</span></summary>
+      <div class="tasks">${r.exercises.map(x => `<div class="task" data-gex="${x.id}"><div class="body"><span class="t" style="cursor:default">${esc(x.name)}</span><span class="sub">${x.sets} × ${x.reps}</span></div><button class="icon-btn" data-act="gx-del" aria-label="Quitar ejercicio">${ICON.trash}</button></div>`).join("")}</div>
+      <div class="row"><input type="text" class="gx-name" placeholder="Ejercicio" style="flex:2;min-width:140px"><input type="number" class="gx-sets" value="3" min="1" style="width:64px" aria-label="Series"><input type="number" class="gx-reps" value="10" min="1" style="width:64px" aria-label="Repeticiones"><button class="btn sm" data-act="gx-add">Añadir</button></div>
+      <div class="row"><input type="text" class="gr-rename" value="${esc(r.name)}" aria-label="Nombre de la rutina" style="flex:1"><button class="btn sm ghost" data-act="gr-rename">Renombrar</button><button class="btn sm ghost danger" data-act="gr-del">Borrar rutina</button></div></details>`).join("")}
+  </section>
+  <div class="grid2">
+    <section class="card"><h2>Últimos entrenos</h2>${S.workouts.length ? `<div class="tasks">${S.workouts.slice().sort((a,b) => b.date < a.date ? -1 : 1).slice(0, 8).map(w => `<div class="task" data-wkid="${w.id}"><span class="dot" style="background:var(--leaf)"></span><div class="body"><span class="t" style="cursor:default">${esc(w.name || WK_TYPES[w.type] || "Entreno")} · ${w.min} min</span><span class="sub">${cap1(DOW[parseD(w.date).getDay()])} ${shortDate(w.date)}${w.feel ? " · " + FEEL[w.feel-1][1].toLowerCase() : ""}${w.note ? " · " + esc(clip(w.note, 40)) : ""}</span></div><button class="icon-btn" data-act="wk-del" aria-label="Borrar entreno">${ICON.trash}</button></div>`).join("")}</div>` : `<p class="empty">Aún no hay entrenos. El primero es el que más cuesta.</p>`}</section>
+    <section class="card"><h2>Tus marcas</h2>${Object.keys(records).length ? `<div class="tasks">${Object.entries(records).sort((a,b) => a[0] < b[0] ? -1 : 1).map(([n,r]) => `<div class="task"><div class="body"><span class="t" style="cursor:default">${esc(n)}</span><span class="sub">${shortDate(r.date)}</span></div><b style="font-variant-numeric:tabular-nums">${String(r.kg).replace(".", ",")} kg</b></div>`).join("")}</div>` : `<p class="empty small">Cuando apuntes pesos en tus rutinas, aquí verás tu mejor marca de cada ejercicio.</p>`}</section>
+  </div>`;
+}
+let wkFeel = 2;
+function gymSessionView(){
+  const r = S.gymRoutines.find(x => x.id === gymSes.rid);
+  const el = Math.max(0, Math.round((Date.now() - gymSes.start)/60000));
+  return `<section class="card hero"><div class="card-h"><h2>${esc(r ? r.name : "Entreno")}</h2><span class="small" id="gs-el">${el} min</span></div>
+    <p class="small muted">Apunta cada serie al terminarla. Entre series, descansa: el botón de descanso te avisa a los 90 segundos.</p>
+    <div class="row"><button class="btn sm" data-act="gs-rest">Descanso 90 s</button><span class="small muted" id="gs-rest-t"></span></div></section>
+  ${(gymSes.ex || []).map((x, xi) => { const last = lastFor(x.name);
+    return `<section class="card" data-gxi="${xi}"><div class="card-h"><h3>${esc(x.name)}</h3><span class="small muted">${last ? `La última vez: ${last.ex.sets || ""}×${last.ex.reps || ""}${last.ex.kg ? " a " + String(last.ex.kg).replace(".", ",") + " kg" : ""} (${shortDate(last.date)})` : `${x.sets} × ${x.reps} objetivo`}</span></div>
+      <div class="sets">${x.done.map((sDone, si) => `<div class="setrow" data-si="${si}"><span class="small muted">Serie ${si+1}</span><input type="number" min="0" data-gsf="reps" value="${esc(x.repsLog[si] ?? x.reps)}" aria-label="Repeticiones"><span class="small">reps</span><input type="text" inputmode="decimal" data-gsf="kg" value="${esc(x.kgLog[si] ?? (last && last.ex.kg ? last.ex.kg : ""))}" placeholder="kg" aria-label="Peso en kg"><span class="small">kg</span><button class="check${sDone ? " on" : ""}" data-act="gs-set" aria-label="Serie hecha">${sDone ? ICON.check : ""}</button></div>`).join("")}</div>
+    </section>`; }).join("")}
+  <div class="row"><button class="btn primary lg" data-act="gs-finish">${ICON.check} Terminar entreno</button><button class="btn ghost" data-act="gs-cancel">Cancelar</button></div>`;
+}
+
+// ---------- móvil
+const PHONE_TIPS = [["gris","Pon el móvil en escala de grises (los colores enganchan)"],["notif","Quita las notificaciones de redes sociales y juegos"],["inicio","Saca las redes de la pantalla de inicio (o desinstálalas unas semanas)"],["limites","Pon límites de tiempo a las apps que más usas (Tiempo de uso o Bienestar digital)"],["dormitorio","Carga el móvil fuera del dormitorio y usa un despertador normal"],["concentracion","Programa un modo concentración para tus horas de estudio"],["manana","No mires el móvil la primera media hora del día"]];
+let offSes = null; try { offSes = JSON.parse(localStorage.getItem("segunda-mente-off")) || null; } catch(e){}
+const saveOff = () => { try { offSes ? localStorage.setItem("segunda-mente-off", JSON.stringify(offSes)) : localStorage.removeItem("segunda-mente-off"); } catch(e){} };
+const yesterday = () => addDays(dkey(), -1);
+function screenStats(){
+  const goal = S.settings.screenGoal || 150, days = [...Array(14)].map((_,i) => addDays(dkey(), -13 + i));
+  const vals = days.map(k => ({k, m:S.screen[k]}));
+  const wk = (a, b) => { const l = vals.slice(a, b).filter(v => v.m != null); return l.length ? Math.round(l.reduce((s,v) => s + v.m, 0)/l.length) : null; };
+  return {goal, vals, avgThis:wk(7, 14), avgPrev:wk(0, 7), under:vals.filter(v => v.m != null && v.m <= goal).length};
+}
+const offWeek = () => { const mt = parseD(monday()).getTime(); return S.offline.filter(o => o.ts >= mt).reduce((a,o) => a + o.min, 0); };
+function screenAskHtml(compact){
+  const y = yesterday(), v = S.screen[y];
+  if (v != null) return compact ? "" : `<p class="small">Ayer: <b>${hm2(v)}</b> de móvil ${v <= (S.settings.screenGoal||150) ? "(por debajo de tu objetivo, ¡bien!)" : `(objetivo: ${hm2(S.settings.screenGoal||150)})`}. <button class="btn ghost sm" data-act="scr-edit">Cambiar</button></p>`;
+  return `<div class="scr-ask"><span class="small"><b>¿Cuánto usaste el móvil ayer?</b> Míralo en Ajustes → Tiempo de uso (iPhone) o Bienestar digital (Android).</span>
+    <div class="row"><select id="scr-h" style="width:auto" aria-label="Horas">${[...Array(13)].map((_,h) => `<option value="${h}">${h} h</option>`).join("")}</select><select id="scr-m" style="width:auto" aria-label="Minutos">${[0,10,15,20,30,40,45,50].map(m => `<option value="${m}">${m} min</option>`).join("")}</select><button class="btn sm primary" data-act="scr-save" data-k="${y}">Guardar</button></div></div>`;
+}
+function vMovil(){
+  const st = screenStats(), max = Math.max(st.goal * 1.4, ...st.vals.map(v => v.m || 0), 60), H = 120, urg = S.urges[dkey()] || 0;
+  const elapsed = offSes ? Math.round((Date.now() - offSes.start)/60000) : 0;
+  return `<section class="card hero"><div class="card-h"><h2>Desconexión</h2><span class="small muted">esta semana: ${hm2(offWeek())} sin móvil</span></div>
+    ${offSes ? `<div class="offtime" id="off-time">${hm2(elapsed)}</div><p class="small">Móvil fuera. Disfruta de lo que estés haciendo; cuando vuelvas, para el contador.</p><button class="btn primary" data-act="off-stop">Volver al móvil</button>`
+      : `<p class="small">Deja el móvil en otra habitación y pulsa empezar: cada 5 minutos desconectado suma 1 XP.</p><div class="row"><button class="btn primary" data-act="off-start">${ICON.play} Empezar desconexión</button></div>`}
+  </section>
+  <section class="card"><div class="card-h"><h2>Tiempo de pantalla</h2><label class="row small" style="gap:6px">Objetivo <select id="scr-goal" style="width:auto">${[60,90,120,150,180,210,240].map(v => `<option value="${v}"${v === st.goal ? " selected" : ""}>${hm2(v)}</option>`).join("")}</select> al día</label></div>
+    ${screenAskHtml(false)}
+    <div class="wchart scr" style="height:${H + 22}px;grid-template-columns:repeat(14,minmax(0,1fr))" role="img" aria-label="Minutos de móvil por día, últimos 14 días">
+      <div class="wtarget" style="bottom:${22 + Math.round(st.goal/max*H)}px"><span>objetivo</span></div>
+      ${st.vals.map(v => `<div class="wcol" tabindex="0" data-tip="${shortDate(v.k)}: ${v.m == null ? "sin dato" : hm2(v.m)}"><div class="wbar" style="height:${v.m == null ? 2 : Math.max(2, Math.round(v.m/max*H))}px;${v.m != null && v.m > st.goal ? "background:var(--warn)" : v.m != null ? "background:var(--ok)" : "background:var(--line)"}"></div><b>${parseD(v.k).getDate()}</b></div>`).join("")}
+    </div>
+    <p class="small">${st.avgThis != null ? `Media de los últimos 7 días: <b>${hm2(st.avgThis)}</b>${st.avgPrev != null ? ` (la semana anterior, ${hm2(st.avgPrev)})` : ""}. ` : ""}${st.under} de los últimos 14 días por debajo de tu objetivo.</p>
+  </section>
+  <div class="grid2">
+  <section class="card"><h2>Ganas de cogerlo</h2><p class="small muted">Cada vez que notes el impulso de coger el móvil sin motivo, púlsalo. Darte cuenta ya rompe el automatismo.</p>
+    <button class="btn lg" data-act="urge">Me han dado ganas de cogerlo</button><p class="small">Hoy: <b>${urg}</b> ${urg === 1 ? "vez" : "veces"}.</p></section>
+  <section class="card"><h2>Configura tu móvil a tu favor</h2><div class="habits">${PHONE_TIPS.map(([k,l]) => { const on = !!S.phoneSetup[k]; return `<button class="habit${on ? " on" : ""}" data-act="tip-toggle" data-k="${k}" aria-pressed="${on}"><span class="check${on ? " on" : ""}">${on ? ICON.check : ""}</span><span class="n">${l}</span></button>`; }).join("")}</div>
+    <p class="small muted">${Object.keys(S.phoneSetup).filter(k => S.phoneSetup[k]).length} de ${PHONE_TIPS.length} hechos. Cambiar el entorno funciona mejor que la fuerza de voluntad.</p></section>
+  </div>`;
+}
+
+// ---------- rutinas
+function defaultRoutines(){
+  const mk = (id, name, when, list) => ({id, name, when, steps:list.map((t, i) => ({id:id + "-" + i, text:t}))});
+  return [mk("rt-manana", "Rutina de mañana", "manana", ["Levantarme a la primera, sin posponer la alarma","Un vaso de agua","Hacer la cama","10 minutos sin móvil: estirar, ducha o leer","Desayunar con calma","Mirar Lo de hoy en la app"]),
+          mk("rt-noche", "Rutina de noche", "noche", ["Cierre del día en la app","Preparar la mochila y la ropa de mañana","Móvil fuera del dormitorio","Leer 15 minutos","A dormir a mi hora"])];
+}
+const rtDone = (r, k = dkey()) => ((S.routineLog[k] || {})[r.id] || []);
+const rtComplete = (r, k = dkey()) => r.steps.length > 0 && r.steps.every(s => rtDone(r, k).includes(s.id));
+function rtStreak(r){ let n = 0; const d = new Date(); if (!rtComplete(r, dkey(d))) d.setDate(d.getDate() - 1); while (rtComplete(r, dkey(d))){ n++; d.setDate(d.getDate() - 1); } return n; }
+let rtEdit = "";
+function routineCard(r, compact){
+  const done = rtDone(r), pct = r.steps.length ? Math.round(done.filter(id => r.steps.some(s => s.id === id)).length / r.steps.length * 100) : 0;
+  const time = r.when === "manana" ? S.settings.wakeTime : r.when === "noche" ? S.settings.bedTime : "";
+  return `<section class="card" data-rtid="${r.id}"><div class="card-h"><h2>${esc(r.name)}</h2><span class="small muted">${time ? (r.when === "manana" ? "me levanto a las " : "me acuesto a las ") + time + " · " : ""}${rtStreak(r) ? rtStreak(r) + " días seguidos" : pct + "%"}</span></div>
+    <div class="xpbar"><i style="width:${pct}%;background:var(--ok)"></i></div>
+    ${rtEdit === r.id && !compact ? `<div class="tasks">${r.steps.map(st => `<div class="task" data-stid="${st.id}"><div class="body"><span class="t" style="cursor:default">${esc(st.text)}</span></div><button class="icon-btn" data-act="rt-step-del" aria-label="Quitar paso">${ICON.trash}</button></div>`).join("")}</div>
+      <div class="row"><input type="text" class="rt-new" placeholder="Nuevo paso" style="flex:1"><button class="btn sm" data-act="rt-step-add">Añadir</button><button class="btn sm ghost" data-act="rt-edit">Listo</button></div>`
+    : `<div class="habits">${r.steps.map(st => { const on = done.includes(st.id); return `<button class="habit${on ? " on" : ""}" data-act="rt-toggle" data-stid="${st.id}" aria-pressed="${on}"><span class="check${on ? " on" : ""}">${on ? ICON.check : ""}</span><span class="n">${esc(st.text)}</span></button>`; }).join("")}</div>
+      ${compact ? "" : `<button class="btn ghost sm" data-act="rt-edit" style="align-self:flex-start">Editar pasos</button>`}`}
+  </section>`;
+}
+function vRutinas(){
+  return `<section class="card"><h2>Tu horario base</h2><p class="small muted">Levantarte y acostarte a la misma hora (también el fin de semana, con una hora de margen) es la base de cualquier rutina.</p>
+    <div class="row"><label class="f">Me levanto a las<input type="time" id="wake-t" value="${esc(S.settings.wakeTime || "07:30")}"></label><label class="f">Me acuesto a las<input type="time" id="bed-t" value="${esc(S.settings.bedTime || "23:30")}"></label></div></section>
+  ${S.routines.map(r => routineCard(r, false)).join("")}
+  <section class="card quiet"><p class="small"><b>Truco:</b> encadena cada hábito nuevo a uno que ya haces («después de lavarme los dientes, leo 10 minutos»). Y empieza pequeño: es mejor una rutina de 3 pasos que haces siempre que una de 10 que abandonas.</p></section>`;
+}
+
+// ---------- disfrutar
+const JOY_SUGS = ["Quedar con amigos","Leer una novela","Ver una película con calma","Cocinar algo nuevo","Pasear junto al mar","Ir a un museo o exposición","Hacer deporte con amigos","Escuchar un disco entero","Escribir o dibujar","Jugar a algo con amigos","Ir a un concierto","Aprender algo por pura curiosidad","Llamar a alguien de la familia","Ir a la montaña o a la naturaleza"];
+const weekJoys = () => { const mt = parseD(monday()).getTime(); return S.joyLog.filter(j => j.ts >= mt); };
+function joyPick(){ const pool = S.joys.length ? S.joys : JOY_SUGS.map(t => ({id:"", text:t})); return pool[Math.floor(Math.random() * pool.length)]; }
+let joySuggest = null;
+function vDisfrutar(){
+  const g = S.settings.joyGoal || 3, wk = weekJoys();
+  const avg = {}; S.joyLog.forEach(j => { if (!j.rating) return; const k = j.text; avg[k] = avg[k] || [0,0]; avg[k][0] += j.rating; avg[k][1]++; });
+  const fav = Object.entries(avg).map(([t,[s,n]]) => [t, s/n, n]).sort((a,b) => b[1] - a[1] || b[2] - a[2]).slice(0, 3);
+  return `<section class="card hero"><div class="card-h"><h2>Esta semana: ${wk.length} de ${g} cosas para ti</h2><label class="row small" style="gap:6px">Meta <select id="joy-goal" style="width:auto">${[1,2,3,4,5,7].map(v => `<option value="${v}"${v === g ? " selected" : ""}>${v}</option>`).join("")}</select></label></div>
+    <p class="small">Hacer cosas que te gustan no es perder el tiempo: es lo que hace que el resto merezca la pena. Cada una suma 15 XP.</p>
+    <div class="row"><button class="btn primary" data-act="joy-suggest">¿Qué hago hoy que me guste?</button></div>
+    ${joySuggest ? `<div class="callout"><b>${esc(joySuggest.text)}</b><div class="row"><button class="btn sm primary" data-act="joy-done" data-text="${esc(joySuggest.text)}" data-jid="${joySuggest.id}">Lo he hecho</button><button class="btn sm" data-act="joy-plan" data-text="${esc(joySuggest.text)}">Ponerlo en el calendario</button><button class="btn sm ghost" data-act="joy-suggest">Otra idea</button></div></div>` : ""}
+  </section>
+  <section class="card"><div class="card-h"><h2>Cosas que me gustan</h2><span class="small muted">${S.joys.length}</span></div>
+    ${S.joys.length ? `<div class="tasks">${S.joys.map(j => `<div class="task" data-joyid="${j.id}"><div class="body"><span class="t" style="cursor:default">${esc(j.text)}</span></div><button class="btn sm" data-act="joy-done" data-text="${esc(j.text)}" data-jid="${j.id}">Hecho</button><button class="btn sm ghost" data-act="joy-plan" data-text="${esc(j.text)}">Planear</button><button class="icon-btn" data-act="joy-del" aria-label="Quitar">${ICON.trash}</button></div>`).join("")}</div>` : `<p class="small muted">Haz tu lista. Si no se te ocurre nada, empieza por estas ideas:</p>`}
+    <div class="sugs">${JOY_SUGS.filter(t => !S.joys.some(j => j.text === t)).slice(0, 8).map(t => `<button class="chip" data-act="joy-add" data-text="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>
+    <div class="row"><input type="text" id="joy-new" placeholder="Algo que te guste de verdad" style="flex:1"><button class="btn" data-act="joy-add">Añadir</button></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Lo que has hecho</h2>${S.joyLog.length ? `<div class="tasks">${S.joyLog.slice().reverse().slice(0, 8).map(j => `<div class="task" data-jlid="${j.id}"><div class="body"><span class="t" style="cursor:default">${esc(j.text)}</span><span class="sub">${shortDate(dkey(new Date(j.ts)))}${j.rating ? " · " + "★".repeat(j.rating) : ""}</span></div><button class="icon-btn" data-act="jl-del" aria-label="Borrar">${ICON.trash}</button></div>`).join("")}</div>` : `<p class="empty small">Aún nada. ¿Esta semana?</p>`}</section>
+    <section class="card"><h2>Lo que más disfrutas</h2>${fav.length ? `<div class="tasks">${fav.map(([t,a,n]) => `<div class="task"><div class="body"><span class="t" style="cursor:default">${esc(t)}</span><span class="sub">${n} ${n === 1 ? "vez" : "veces"}</span></div><b>${a.toFixed(1).replace(".", ",")} ★</b></div>`).join("")}</div><p class="small muted">Haz más de esto.</p>` : `<p class="empty small">Puntúa lo que haces y aquí verás qué te sienta mejor.</p>`}</section>
+  </div>`;
+}
+function openJoyRate(text, jid){
+  modal(`<div class="card-h"><h2>${esc(text)}</h2><button class="btn ghost sm" data-act="modal-close">Cerrar</button></div><p class="small">¿Cuánto lo has disfrutado?</p>
+    <div class="seg" role="group">${[1,2,3,4,5].map(v => `<button data-act="joy-rate" data-v="${v}" data-text="${esc(text)}" data-jid="${jid||""}">${"★".repeat(v)}</button>`).join("")}</div>`, "Valorar");
+}
+
+// ---------- rumbo
+const WHEEL = [["estudios","Estudios"],["salud","Salud y deporte"],["descanso","Descanso y sueño"],["relaciones","Amigos y familia"],["ocio","Ocio y aficiones"],["movil","Control del móvil"],["crecimiento","Crecimiento personal"],["animo","Ánimo"]];
+const WHEEL_GO = {estudios:["plan","Ir a Plan"], salud:["v:gimnasio","Ir a Gimnasio"], descanso:["v:rutinas","Ir a Rutinas"], relaciones:["v:disfrutar","Planear algo con alguien"], ocio:["v:disfrutar","Ir a Disfrutar"], movil:["v:movil","Ir a Móvil"], crecimiento:["camino","Ir a Mi camino"], animo:["calma","Ir a Calma"]};
+const VALUES = ["Salud","Conocimiento","Amistad","Familia","Libertad","Justicia","Disciplina","Creatividad","Aventura","Ayudar a los demás","Calma","Ambición","Honestidad","Curiosidad","Independencia","Diversión"];
+const monthKey = (d = new Date()) => d.getFullYear() + "-" + pad(d.getMonth() + 1);
+const lastWheel = () => S.wheel.slice().sort((a,b) => b.ts - a.ts)[0] || null;
+let wheelForm = false;
+function vRumbo(){
+  const lw = lastWheel(), prev = S.wheel.slice().sort((a,b) => b.ts - a.ts)[1] || null, due = !lw || Date.now() - lw.ts > 28*864e5, vals = S.settings.values || [];
+  return `<section class="card hero"><h2>¿Quién quieres ser?</h2>
+    <p class="small muted">Completa la frase. Los cambios que duran empiezan por la identidad: no «quiero ir al gimnasio», sino «soy alguien que cuida su cuerpo».</p>
+    <textarea id="identity" style="min-height:64px" placeholder="Soy una persona que…">${esc(S.settings.identity || "")}</textarea>
+    <div class="row"><button class="btn sm" data-act="identity-save">Guardar</button></div></section>
+  <section class="card"><div class="card-h"><h2>Intención del mes</h2><span class="small muted">${cap1(MON[new Date().getMonth()])}</span></div>
+    <input type="text" id="intent-m" value="${esc(S.intentions[monthKey()] || "")}" placeholder="Ej.: menos pantalla, más gimnasio y una tarde a la semana para mí">
+    <div class="row"><button class="btn sm" data-act="intent-save">Guardar</button></div></section>
+  <section class="card"><div class="card-h"><h2>Mis valores</h2><span class="small muted">elige hasta 5</span></div>
+    <div class="sugs">${VALUES.map(v => `<button class="chip" data-act="val-toggle" data-v="${esc(v)}" aria-pressed="${vals.includes(v)}">${esc(v)}</button>`).join("")}</div>
+    <p class="small muted">Cuando no sepas qué hacer, pregúntate qué elegiría alguien que vive según estos valores.</p></section>
+  <section class="card${due ? " overload" : ""}"><div class="card-h"><h2>Revisión de rumbo</h2><span class="small muted">${lw ? "última: " + shortDate(dkey(new Date(lw.ts))) : "aún no has hecho ninguna"}</span></div>
+    <p class="small">${due ? "Toca revisión: 5 minutos para mirar tu vida desde fuera y salir del piloto automático." : "Hazla una vez al mes para ver hacia dónde vas."}</p>
+    ${wheelForm ? `<div class="wheelf">${WHEEL.map(([k,l]) => `<label class="wrow"><span>${l}</span><input type="range" min="1" max="10" value="${lw ? lw.scores[k] || 5 : 5}" data-wh="${k}" aria-label="${l}"><b data-whv="${k}">${lw ? lw.scores[k] || 5 : 5}</b></label>`).join("")}</div>
+      <label class="f">¿Qué área quieres mejorar este mes?<select id="wh-focus">${WHEEL.map(([k,l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+      <label class="f">¿Qué pequeño cambio harás esta semana?<input type="text" id="wh-change" placeholder="Ej.: dejar el móvil en el salón a partir de las 23:00"></label>
+      <div class="row"><button class="btn primary" data-act="wh-save">Guardar revisión</button><button class="btn ghost" data-act="wh-cancel">Cancelar</button></div>`
+    : `<button class="btn ${due ? "primary" : ""}" data-act="wh-open" style="align-self:flex-start">Hacer la revisión</button>`}
+    ${lw && !wheelForm ? `<div class="share wheelres">${WHEEL.map(([k,l]) => { const v = lw.scores[k] || 0, pv = prev ? prev.scores[k] || 0 : null;
+      return `<div class="srow" tabindex="0" data-tip="${l}: ${v}/10${pv != null ? " (antes " + pv + ")" : ""}"><span class="sn">${l}</span><span class="sb">${pv != null ? `<u style="width:${pv*10}%"></u>` : ""}<i style="width:${v*10}%;background:${v <= 4 ? "var(--warn)" : "var(--ok)"}"></i></span><span class="sv">${v}${pv != null && pv !== v ? (v > pv ? " ↑" : " ↓") : ""}</span></div>`; }).join("")}</div>
+      ${lw.focus ? `<p class="small">Este mes quieres mejorar <b>${(WHEEL.find(w => w[0] === lw.focus) || ["",""])[1].toLowerCase()}</b>${lw.change ? `. Tu pequeño cambio: «${esc(lw.change)}»` : ""}.</p><div class="row"><button class="btn sm" data-act="wh-go" data-k="${lw.focus}">${WHEEL_GO[lw.focus][1]}</button></div>` : ""}` : ""}
+  </section>
+  <section class="card quiet"><p class="small">Tu camino profesional (UE, OTAN, ONU) está en <button class="btn ghost sm" data-go="camino">Mi camino</button></p></section>`;
+}
+
+// ---------- resumen
+function vVidaResumen(){
+  const g = S.settings.gymGoal || 3, gd = wDays(weekWorkouts(0)), st = screenStats(), y = S.screen[yesterday()], jg = S.settings.joyGoal || 3, jw = weekJoys().length;
+  const rm = S.routines.find(r => r.when === "manana"), rn = S.routines.find(r => r.when === "noche");
+  const studyMin = Object.values(weekMinBySubject()).reduce((a,b) => a + b, 0);
+  const tile = (go, label, val, sub, ok) => `<button class="ltile${ok ? " ok" : ""}" data-act="vida-tab" data-v="${go}"><span class="lt-l">${label}</span><b>${val}</b><span class="lt-s">${sub}</span></button>`;
+  const lw = lastWheel();
+  return `${S.settings.identity ? `<section class="card quiet"><div class="why">${esc(S.settings.identity)}</div></section>` : ""}
+  <div class="ltiles">
+    ${tile("gimnasio", "Gimnasio", `${gd}/${g}`, "entrenos esta semana", gd >= g)}
+    ${tile("movil", "Móvil", y != null ? hm2(y) : "–", y != null ? `ayer · objetivo ${hm2(st.goal)}` : "apunta lo de ayer", y != null && y <= st.goal)}
+    ${tile("rutinas", "Rutinas", `${rm ? (rtComplete(rm) ? "✓" : Math.round(rtDone(rm).length / Math.max(1, rm.steps.length) * 100) + "%") : "–"}`, "rutina de mañana hoy", rm && rtComplete(rm))}
+    ${tile("disfrutar", "Para ti", `${jw}/${jg}`, "cosas que te gustan", jw >= jg)}
+    <button class="ltile${studyMin >= 600 ? " ok" : ""}" data-go="progreso"><span class="lt-l">Estudios</span><b>${hours(studyMin)} h</b><span class="lt-s">de foco esta semana</span></button>
+    ${tile("rumbo", "Rumbo", lw ? shortDate(dkey(new Date(lw.ts))) : "–", lw ? "última revisión" : "haz tu primera revisión", lw && Date.now() - lw.ts < 28*864e5)}
+  </div>
+  <section class="card"><h2>¿Vas en automático?</h2>
+    <p class="small muted">Una pregunta al día para parar un momento. Lo que escribas se guarda en tu cierre del día.</p>
+    <p><b>${esc(dailyQuestion())}</b></p>
+    <textarea id="reflect" style="min-height:64px" placeholder="Escribe un par de líneas…">${esc((S.journal[dkey()] || {}).reflect || "")}</textarea>
+    <div class="row"><button class="btn sm" data-act="reflect-save">Guardar</button></div></section>
+  ${rn && new Date().getHours() >= 19 ? routineCard(rn, true) : rm && new Date().getHours() < 14 ? routineCard(rm, true) : ""}`;
+}
+const QUESTIONS = ["¿Qué has hecho hoy porque quisiste, y no por inercia?","Si hoy fuera un día perfecto pero realista, ¿qué tendría?","¿En qué momento de hoy has cogido el móvil sin pensarlo? ¿Qué buscabas?","¿Qué te ha dado energía esta semana y qué te la ha quitado?","¿Qué estás posponiendo y cuál es el primer paso de 5 minutos?","¿Con quién te apetece pasar más tiempo?","¿Qué harías este fin de semana si nadie te pidiera nada?","¿De qué estás orgulloso esta semana, aunque sea pequeño?","¿Qué hábito te gustaría que tu yo de dentro de un año agradeciera?","¿Qué es lo más importante mañana?"];
+function dailyQuestion(){ const d = Math.floor(Date.now()/864e5); return QUESTIONS[d % QUESTIONS.length]; }
+function quickWorkout(){
+  if (S.workouts.some(w => w.date === dkey())){ toast("Hoy ya tienes un entreno apuntado."); return; }
+  S.workouts.push({id:uid(), date:dkey(), ts:Date.now(), type:"fuerza", min:60, feel:2}); gainXP(30); checkBadges(); save(); render();
+  const g = S.settings.gymGoal || 3, d = wDays(weekWorkouts(0)); toast(d >= g ? "Entreno apuntado. ¡Meta semanal cumplida!" : `Entreno apuntado: ${d} de ${g} esta semana.`); if (d === g) celebrate();
+}
+function startOffline(){ if (offSes) return; offSes = {start:Date.now()}; saveOff(); vidaTab = "movil"; go("vida"); toast("Móvil fuera. Disfruta del rato."); }
+function vVida(){
+  const intent = S.intentions[monthKey()];
+  const body = ({resumen:vVidaResumen, gimnasio:vGym, movil:vMovil, rutinas:vRutinas, disfrutar:vDisfrutar, rumbo:vRumbo})[vidaTab] || vVidaResumen;
+  return header("Vida", intent ? "Este mes: " + esc(intent) : "Salud, rutina, desconexión y lo que te gusta") + `
+  <div class="seg" role="tablist" aria-label="Secciones de vida">${VIDA_TABS.map(([k,l]) => `<button data-act="vida-tab" data-v="${k}" aria-pressed="${vidaTab === k}">${l}</button>`).join("")}</div>
+  ${body()}`;
+}
+
+// ---------- bloques para Hoy
+function hoyRoutineBlock(){
+  const h = new Date().getHours(), rm = S.routines.find(r => r.when === "manana"), rn = S.routines.find(r => r.when === "noche");
+  const r = h >= 18 ? rn : h < 13 ? rm : null;
+  return r ? routineCard(r, true) : "";
+}
+function hoyLifeBlock(){
+  const g = S.settings.gymGoal || 3, gd = wDays(weekWorkouts(0)), jg = S.settings.joyGoal || 3, jw = weekJoys().length, trainedToday = S.workouts.some(w => w.date === dkey());
+  return `<section class="card"><div class="card-h"><h2>Tu vida esta semana</h2><button class="btn ghost sm" data-go="vida">Vida</button></div>
+    <div class="lifechips">
+      <span class="lc${gd >= g ? " ok" : ""}"><b>${gd}/${g}</b> entrenos</span>
+      <span class="lc${jw >= jg ? " ok" : ""}"><b>${jw}/${jg}</b> cosas para ti</span>
+      ${S.screen[yesterday()] != null ? `<span class="lc${S.screen[yesterday()] <= (S.settings.screenGoal||150) ? " ok" : ""}"><b>${hm2(S.screen[yesterday()])}</b> de móvil ayer</span>` : ""}
+    </div>
+    ${screenAskHtml(true)}
+    <div class="row">${trainedToday ? `<span class="small muted">Hoy ya has entrenado. Bien.</span>` : `<button class="btn sm" data-act="wk-quick">He entrenado hoy</button>`}<button class="btn sm" data-act="joy-suggest-hoy">Algo que me guste hoy</button>${offSes ? `<button class="btn sm primary" data-act="vida-tab" data-v="movil">Desconectado: ${hm2(Math.round((Date.now() - offSes.start)/60000))}</button>` : `<button class="btn sm ghost" data-act="off-start">Desconectar del móvil</button>`}</div>
+  </section>`;
+}
+
+// ---------- logros y retos de vida
+const LIFE_BADGES = [
+  ["l-gym1","Primer entreno","Registra tu primer entreno", s => s.workouts.length >= 1],
+  ["l-gymweek","Semana en forma","Cumple tu meta semanal de gimnasio", () => S.workouts.length > 0 && [0,-1,-2,-3,-4,-5,-6,-7].some(o => wDays(weekWorkouts(o)) >= (S.settings.gymGoal || 3))],
+  ["l-gym20","Constancia de hierro","20 entrenos", s => s.workouts.length >= 20],
+  ["l-phone7","Dueño de tu móvil","7 días por debajo de tu objetivo de pantalla", s => Object.values(s.screen).filter(m => m <= (s.settings.screenGoal || 150)).length >= 7],
+  ["l-off10","Desconectado","10 horas de desconexión", s => s.offline.reduce((a,o) => a + o.min, 0) >= 600],
+  ["l-rut7","Rutina de mañana","Completa la rutina de mañana 7 días", s => { const r = s.routines.find(x => x.when === "manana"); return !!r && Object.keys(s.routineLog).filter(k => rtComplete(r, k)).length >= 7; }],
+  ["l-joy10","Saber disfrutar","Haz 10 cosas que te gustan", s => s.joyLog.length >= 10],
+  ["l-wheel","Brújula","Haz tu primera revisión de rumbo", s => s.wheel.length >= 1]
+];
+
+setInterval(() => {
+  const o = $("#off-time"); if (o && offSes) o.textContent = hm2(Math.round((Date.now() - offSes.start)/60000));
+  const g = $("#gs-el"); if (g && gymSes) g.textContent = Math.round((Date.now() - gymSes.start)/60000) + " min";
+}, 15000);
+
 /* ================= SYNC (GitHub Gist, web only) ================= */
 const LS_SYNC = "segunda-mente-sync", GIST_FILE = "segunda-mente.json";
 let sync = {}; try { sync = JSON.parse(localStorage.getItem(LS_SYNC)) || {}; } catch(e){}
@@ -2692,8 +3038,8 @@ async function gh(path, opts={}){
   if (!r.ok) throw {status:r.status};
   return r.json();
 }
-const ARR_KEYS = ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates"];
-const OBJ_KEYS = ["checkins","journal","reviews","badges","goalDays","habitLog","challenges","reviewLog","topicUps","frozen","unlocks"];
+const ARR_KEYS = ["subjects","tasks","notes","sessions","cards","timetable","rewards","control","topics","evals","links","habits","readings","milestones","letters","wins","events","templates","workouts","gymRoutines","offline","routines","joys","joyLog","wheel"];
+const OBJ_KEYS = ["checkins","journal","reviews","badges","goalDays","habitLog","challenges","reviewLog","topicUps","frozen","unlocks","screen","urges","phoneSetup","routineLog","intentions"];
 function mergeStates(a, b){
   const newer = (b.updated||0) > (a.updated||0) ? b : a, older = newer === a ? b : a;
   const out = JSON.parse(JSON.stringify(newer));
@@ -2871,6 +3217,9 @@ function rewardNeed(r){ return Math.max(0, 5*(r.cost + S.spent) - S.xp); }
 function whenTxt(k){ const n = daysBetween(new Date(), parseD(k)); return n === 0 ? "hoy" : n === 1 ? "mañana" : n === 2 ? "pasado mañana" : n < 7 ? "el " + DOW[parseD(k).getDay()] + " " + parseD(k).getDate() : "el " + shortDate(k); }
 function coachBrief(){
   const ex = nextExam(), m = minutesOn(dkey()), g = S.settings.dailyGoal;
+  { const hr = new Date().getHours(), rm = S.routines.find(r => r.when === "manana");
+    if (!vacationActive() && hr < 11 && rm && !rtComplete(rm) && m === 0) return "Buenos días. Empieza por tu rutina de mañana: los primeros minutos del día marcan el resto.";
+    if (!vacationActive() && hr >= 20 && S.screen[yesterday()] == null) return "Antes de cerrar el día: apunta cuánto usaste ayer el móvil en Tu vida esta semana. Medirlo ya ayuda a reducirlo."; }
   if (vacationActive()) return `Estás de vacaciones hasta el ${shortDate(S.settings.vacationUntil)}. Desconecta sin culpa: volverás con la cabeza más fresca.`;
   if (new Date().getDay() === 1 && m === 0 && !(ex && dueInfo(ex.due).n <= 3) && lastWeekSummary()) return weekSummaryHtml() + " Hoy es lunes: ¿planificamos la semana?";
   if (ex){ const n = dueInfo(ex.due).n; if (n <= 10) return `Tu examen «${esc(ex.title)}» es ${whenTxt(ex.due)}. ${S.tasks.some(t => t.examId === ex.id) ? "Sigue el plan de repaso: cada sesión cuenta." : "Crea un plan de repaso y quítate la incertidumbre de encima."}`; }
@@ -3020,6 +3369,10 @@ const INTENTS = [
   ["habits", ["habito","habitos","rutina"]],
   ["garden", ["jardin","plantas","arbol","arboles","bosque"]],
   ["challenges", ["reto","retos","desafio"]],
+  ["gym", ["gimnasio","gym","entrenar","entreno","pesas","hacer deporte","ponerme en forma","musculo"]],
+  ["routine", ["rutina","levantarme","madrugar","acostarme","dormir antes","coger rutina","horario de sueno","organizar mi dia"]],
+  ["joy", ["algo que me guste","cosas que me gustan","hobby","aficion","disfrutar","plan para el finde","fin de semana","que hago esta tarde","me aburro"]],
+  ["autopilot", ["automatico","piloto","rumbo","sin rumbo","mi vida","perdido","no se que hacer con mi vida","vacio","estancado"]],
   ["vacation", ["vacaciones","descansar unos dias","puente","desconectar"]],
   ["jarint", ["tarro","mis logros","algo bueno que hice"]],
   ["overload", ["sobrecarg","demasiado trabajo","no me da tiempo","no llego a todo"]],
@@ -3123,6 +3476,17 @@ function coachReply(raw){
   const ex = nextExam(), nt = nextTask(), m = minutesOn(dkey()), g = S.settings.dailyGoal, st = streak(), lv = level();
   const startAct = nt ? ["Empezar con «" + clip(nt.title, 24) + "»", "focus", nt.id] : ["Empezar un bloque", "focus", ""];
   // commands
+  if (/\b(he ido al gimnasio|he entrenado|he hecho deporte|fui al gimnasio|he ido a entrenar|he corrido|he salido a correr)\b/.test(n)){
+    const mm = n.match(/(\d{1,3}) ?(min|minutos)/), hh = n.match(/(\d) ?(h|hora|horas)\b/), min = mm ? +mm[1] : hh ? +hh[1]*60 : 60;
+    const type = /corr/.test(n) ? "caminar" : "fuerza", date = /\bayer\b/.test(n) ? addDays(dkey(), -1) : dkey();
+    S.workouts.push({id:uid(), date, ts:date === dkey() ? Date.now() : 0, type, min, feel:2}); gainXP(30); checkBadges(); save();
+    const g = S.settings.gymGoal || 3, d = wDays(weekWorkouts(0));
+    return {html:`Apuntado: ${WK_TYPES[type].toLowerCase()}, ${min} min${date !== dkey() ? " (ayer)" : ""}. +30 XP. Esta semana llevas <b>${d} de ${g}</b>.${d >= g ? " ¡Meta semanal cumplida!" : ""}`, acts:[["Ver Gimnasio","vida","gimnasio"]]};
+  }
+  { const sm = n.match(/\b(?:he usado|use|usado|estuve|he estado)\b.*\b(?:movil|telefono|pantalla)\b.*?(\d+(?:[.,]\d+)?) ?(h|hora|horas|min|minutos)\b/);
+    if (sm){ const v = parseFloat(sm[1].replace(",", ".")), mins = /^h/.test(sm[2]) ? Math.round(v*60) : Math.round(v), k = /\bhoy\b/.test(n) ? dkey() : yesterday();
+      S.screen[k] = mins; if (mins <= (S.settings.screenGoal || 150)) gainXP(10, true); checkBadges(); save();
+      return {html:`Apuntado: ${hm2(mins)} de móvil ${k === dkey() ? "hoy" : "ayer"}. ${mins <= (S.settings.screenGoal || 150) ? "Por debajo de tu objetivo. ¡Muy bien!" : `Tu objetivo es ${hm2(S.settings.screenGoal || 150)}. Sin culpa: mañana, un rato de desconexión.`}`, acts:[["Ver Móvil","vida","movil"]]}; } }
   if (/^(a[nñ]ade|anade|agrega|crea|apunta|anota|recuerdame|apuntame|guarda)\b/.test(n) || /^pon(me)? (un |una )?(tarea|examen|entrega|recordatorio)/.test(n)) return commandAdd(raw, n);
   if (/(empieza|empezar|empecemos|inicia|iniciar|arranca|ponme|pon|comenzar|comienza|vamos a)\b.*\b(foco|bloque|pomodoro|temporizador|cronometro|a estudiar|estudiar)\b/.test(n)){
     const mm = n.match(/(\d{1,3}) ?(min|minutos|m\b)?/); const mins = mm ? Math.min(180, Math.max(1, +mm[1])) : S.settings.focus;
@@ -3146,7 +3510,7 @@ function conceptReply(c){
   return {html:`<b>${esc(c.t)}</b> <span class="muted">· ${esc(c.area)}</span><br>${esc(c.d)}<br><span class="muted small">Para fijarlo: explícalo con tus palabras en voz alta como si se lo contaras a alguien de primero (técnica Feynman).</span>${rel.length ? `<br><span class="small muted">Relacionado: ${rel.map(r => esc(r.t)).join(" · ")}</span>`:""}`, acts:[["Crear tarjeta","card",c.t]]};
 }
 const INTENT_REPLIES = {
-  who: () => ({html:`Soy tu coach de estudio. No uso IA, pero conozco tus tareas, exámenes, horas y racha, y sé bastante de técnicas de estudio y de tus asignaturas. Puedes pedirme:<ul><li><b>Órdenes</b>: «añade examen de Matemáticas el jueves», «apunta una duda: …», «empieza un bloque de 50 min».</li><li><b>Guía</b>: «cómo se usa la app», «resumen de la semana pasada».</li><li><b>Organización</b>: «qué hago ahora», «plan para hoy», «organízame la semana», «cómo voy», «qué nota necesito», «cómo llevo el temario», «mis retos», «mis hábitos».</li><li><b>Ánimo</b>: «estoy agobiado», «no tengo ganas», «me distraigo con el móvil», «tengo miedo al examen».</li><li><b>Estudio</b>: «cómo estudio Derecho Constitucional», «cómo hago un comentario de texto», «explícame el velo de ignorancia».</li></ul>`}),
+  who: () => ({html:`Soy tu coach de estudio. No uso IA, pero conozco tus tareas, exámenes, horas y racha, y sé bastante de técnicas de estudio y de tus asignaturas. Puedes pedirme:<ul><li><b>Órdenes</b>: «añade examen de Matemáticas el jueves», «apunta una duda: …», «empieza un bloque de 50 min».</li><li><b>Guía</b>: «cómo se usa la app», «resumen de la semana pasada».</li><li><b>Vida</b>: «he ido al gimnasio 45 min», «ayer usé el móvil 3 horas», «quiero coger rutina», «algo que me guste», «siento que voy en automático».</li><li><b>Organización</b>: «qué hago ahora», «plan para hoy», «organízame la semana», «cómo voy», «qué nota necesito», «cómo llevo el temario», «mis retos», «mis hábitos».</li><li><b>Ánimo</b>: «estoy agobiado», «no tengo ganas», «me distraigo con el móvil», «tengo miedo al examen».</li><li><b>Estudio</b>: «cómo estudio Derecho Constitucional», «cómo hago un comentario de texto», «explícame el velo de ignorancia».</li></ul>`}),
   greet: (x) => ({html:`${pick(["Hola","¡Buenas","Hey"])}${x.nm?", "+esc(x.nm):""}. ${coachBrief()}`, acts:[x.startAct, ["Plan para hoy","say","plan para hoy"]]}),
   thanks: (x) => ({html: pick(["Para eso estoy. Ahora, a por el siguiente bloque.","A ti. Lo difícil lo haces tú; yo solo te recuerdo el camino.","De nada. Recuerda canjear tus monedas cuando toque: te las ganas."]) , acts:[x.startAct]}),
   status: (x) => {
@@ -3181,7 +3545,7 @@ const INTENT_REPLIES = {
   nomot: (x) => ({html:`${S.settings.why ? `Recuerda tu porqué: <i>«${esc(S.settings.why)}»</i>. ` : ""}La motivación casi nunca llega antes de empezar; llega después. Comprométete solo a <b>5 minutos</b>. Si después quieres parar, para. ${coins() ? `Además, con cada 5 minutos ganas 1 moneda: tienes ${coins()}.` : ""}`, acts:[["Solo 5 minutos","focus",(x.nt?.id||"") + "|5"], ["Ver recompensas","go","progreso"]]}),
   procras: (x) => ({html:`Procrastinar no es pereza: es evitar una emoción incómoda (aburrimiento, miedo a hacerlo mal). Trucos que funcionan:<ul><li>Haz la tarea ridículamente pequeña: «abrir el PDF y leer una página».</li><li>Decide dónde y cuándo: «a las 17:00 en la biblioteca, ejercicios del tema 3».</li><li>Quita la fricción: móvil en otra habitación, solo una pestaña abierta.</li></ul>`, acts:[["Empezar 10 minutos","focus",(x.nt?.id||"") + "|10"]]}),
   focus: () => ({html:`Para concentrarte más:<ul><li>Antes del bloque, escribe qué quieres conseguir en concreto.</li><li>Móvil fuera de la habitación, no solo boca abajo.</li><li>Cada vez que te distraigas, pulsa «Me he distraído» y vuelve sin juzgarte: la atención se entrena así.</li><li>Prueba el ruido marrón o la lluvia de Foco y el modo zen.</li><li>Si te cuesta mucho, bloques de 15 minutos y ve subiendo.</li></ul>`, acts:[["Ir a Foco","go","foco"]]}),
-  phone: () => ({html:`El móvil es el mayor ladrón de concentración: aunque no lo mires, tenerlo a la vista reduce tu rendimiento. Lo que funciona:<ul><li>Fuera de la habitación durante el bloque.</li><li>Modo «No molestar» o modo concentración con solo llamadas de favoritos.</li><li>Las redes, solo en la pausa larga y con temporizador.</li><li>Quita las notificaciones de todo lo que no sea una persona.</li></ul>`, acts:[["Empezar un bloque sin móvil","focus",""]]}),
+  phone: () => ({acts:[["Desconectar ahora","off-start",""],["Ir a Móvil","vida","movil"]], html:`${(() => { const st = screenStats(); return st.avgThis != null ? `Tu media de los últimos días: <b>${hm2(st.avgThis)}</b> al día (objetivo ${hm2(st.goal)}). ` : `Apunta cada día cuánto usaste el móvil en Vida, Móvil, y verás tu evolución. `; })()}El móvil es el mayor ladrón de concentración: aunque no lo mires, tenerlo a la vista reduce tu rendimiento. Lo que funciona:<ul><li>Fuera de la habitación durante el bloque.</li><li>Modo «No molestar» o modo concentración con solo llamadas de favoritos.</li><li>Las redes, solo en la pausa larga y con temporizador.</li><li>Quita las notificaciones de todo lo que no sea una persona.</li></ul>`, acts:[["Empezar un bloque sin móvil","focus",""]]}),
   tired: () => ({html:`Estudiar cansado rinde poco. Opciones:<ul><li>Si es sueño de verdad, una siesta de 20 minutos (no más) o dormir antes hoy: el sueño consolida lo estudiado.</li><li>Si es cansancio mental, 10 minutos de paseo o estiramientos y agua.</li><li>Cambia a algo ligero: repasar tarjetas o organizar la semana.</li></ul>Intenta dormir 7–9 horas; las noches en vela antes de un examen empeoran la nota.`, acts:[["Repasar tarjetas","review",""]]}),
   howstudy: () => ({html:`Las técnicas con más evidencia:<ul><li><b>Recuerdo activo</b>: cierra los apuntes y escribe o di lo que recuerdas. Mucho mejor que releer o subrayar.</li><li><b>Repetición espaciada</b>: repasa a los 1, 3, 7 y 14 días. La sección Repasar lo hace por ti.</li><li><b>Práctica intercalada</b>: mezcla tipos de ejercicios o temas.</li><li><b>Feynman</b>: explícalo como a alguien de primero; donde te atascas, ahí está el hueco.</li><li><b>Ejemplos concretos</b>: conecta cada concepto con un caso real.</li></ul>`, acts:[["Crear tarjetas","go","repasar"]]}),
   notes: () => ({html:`Apuntes que sirven: escribe con tus palabras, no copies. Usa el método Cornell: a la derecha las notas, a la izquierda preguntas clave, abajo un resumen de 2 líneas. Tras cada clase, convierte 3–5 ideas en tarjetas. Subrayar sin más da sensación de estudiar pero apenas ayuda a recordar.`, acts:[["Crear tarjetas","go","repasar"]]}),
@@ -3219,6 +3583,13 @@ const INTENT_REPLIES = {
   vacation: () => ({html: vacationActive() ? `Estás de vacaciones hasta el ${shortDate(S.settings.vacationUntil)}. Disfrútalas.` : `Puedes activar el modo vacaciones en Calma: tu racha queda protegida y los retos se pausan hasta la fecha que elijas.`, acts:[["Ir a Calma","go","calma"]]}),
   jarint: () => ({html:`Tienes ${S.wins.length} logro${S.wins.length === 1 ? "" : "s"} en tu tarro.`, acts:[["Sacar uno al azar","jar",""],["Ir a Calma","go","calma"]]}),
   overload: () => { const o = overloadInfo(); return {html: o.over ? (o.demand > o.capTotal * 1.05 ? `Sí: esta semana tienes ${fmtMin(o.demand)} de trabajo para ${fmtMin(o.capTotal)} disponibles. Aplaza lo que no tenga fecha cercana y céntrate en lo urgente e importante.` : `En total te da tiempo (${fmtMin(o.demand)} de ${fmtMin(o.capTotal)}), pero ${o.heavy.map(k => DOW[parseD(k).getDay()] + " " + parseD(k).getDate()).join(" y ")} está${o.heavy.length > 1 ? "n" : ""} demasiado cargado${o.heavy.length > 1 ? "s" : ""}. Reparte esas tareas en otros días o aplaza alguna.`) : `Según tu plan, esta semana entra en tu capacidad (${fmtMin(o.demand)} de ${fmtMin(o.capTotal)}). Si aun así te agobias, quizá falten tareas por apuntar, o hace falta descansar.`, acts:[["Ver prioridades","go-matrix",""],["Respirar","breath",""]]}; },
+  gym: () => { const g = S.settings.gymGoal || 3, d = wDays(weekWorkouts(0)), last = S.workouts.slice().sort((a,b) => b.date < a.date ? -1 : 1)[0];
+    return {html:`Esta semana llevas <b>${d} de ${g}</b> entrenos${last ? `; el último, ${whenTxt(last.date) === "hoy" ? "hoy" : "el " + shortDate(last.date)}` : ""}. ${d >= g ? "Meta cumplida: lo que hagas ahora es extra." : "Lo que más ayuda a ir de verdad: decide el día y la hora (ponlo en el calendario), deja la mochila preparada la noche antes y empieza con sesiones cortas. Ir 30 minutos cuenta."} Si no sabes qué hacer, tienes dos rutinas de cuerpo completo listas en Vida, Gimnasio.`, acts:[["Ir a Gimnasio","vida","gimnasio"],["He entrenado hoy","wk-quick",""]]}; },
+  routine: () => { const rm = S.routines.find(r => r.when === "manana");
+    return {html:`Para coger rutina: <ul><li>Misma hora para levantarte y acostarte (la tuya: ${S.settings.wakeTime} y ${S.settings.bedTime}), también el fin de semana con una hora de margen.</li><li>Rutinas cortas: 3 a 6 pasos que hagas siempre.</li><li>Encadena cada hábito a otro que ya haces.</li><li>Prepara la noche anterior lo de la mañana.</li></ul>${rm ? `Hoy tu rutina de mañana va ${rtComplete(rm) ? "completa" : "al " + Math.round(rtDone(rm).length / Math.max(1, rm.steps.length) * 100) + "%"}.` : ""}`, acts:[["Ir a Rutinas","vida","rutinas"]]}; },
+  joy: () => { const pk = joyPick(); return {html:`Hacer cosas que te gustan no es perder el tiempo: es lo que hace que el resto merezca la pena. Esta semana llevas ${weekJoys().length} de ${S.settings.joyGoal || 3}. Idea para hoy: <b>${esc(pk.text)}</b>.`, acts:[["Otra idea","say","algo que me guste"],["Ir a Disfrutar","vida","disfrutar"]]}; },
+  autopilot: () => { const lw = lastWheel();
+    return {html:`Sentir que vas en automático es una señal útil: te está pidiendo parar y elegir. Tres pasos que ayudan:<ul><li>Haz una <b>revisión de rumbo</b> (5 minutos) para ver qué áreas de tu vida están flojas.</li><li>Escribe <b>quién quieres ser</b> y una intención para este mes.</li><li>Elige <b>un solo cambio pequeño</b> para esta semana, no diez.</li></ul>${lw ? `Tu última revisión fue el ${shortDate(dkey(new Date(lw.ts)))}.` : "Aún no has hecho ninguna revisión."} Y si el bajón dura semanas, hablarlo con alguien de confianza o con el servicio de atención psicológica de la UPF también es parte del camino.`, acts:[["Revisión de rumbo","vida","rumbo"],["Pregunta del día","vida","resumen"]]}; },
   summary: () => ({html: weekSummaryHtml(), acts:[["Planificar esta semana","auto-plan",""],["Ver progreso","go","progreso"]]}),
   guide: () => ({html:`En la guía rápida tienes la rutina recomendada en 4 momentos (empezar el día, estudiar, cerrar el día y el domingo), qué hacer antes de un examen y los atajos de teclado.`, acts:[["Abrir la guía","go","guia"]]}),
   freeze: () => ({html:`El comodín de racha cuesta ${FREEZE_COST} monedas y puedes tener hasta ${FREEZE_MAX}. Si un día no estudias, se usa solo y tu racha sigue. Tienes ${S.freezes||0} y ${coins()} monedas.`, acts:[["Ir a recompensas","go","progreso"]]}),
@@ -3258,6 +3629,9 @@ function coachDo(kind, arg){
   if (kind === "sync-wizard") return openSyncWizard();
   if (kind === "jar") return pickWin();
   if (kind === "go-matrix"){ planTab = "prioridades"; return go("plan"); }
+  if (kind === "vida"){ vidaTab = arg || "resumen"; return go("vida"); }
+  if (kind === "wk-quick"){ quickWorkout(); return; }
+  if (kind === "off-start"){ startOffline(); return; }
   if (kind === "plan-subjects"){ planTab = "asignaturas"; return go("plan"); }
   if (kind === "auto-plan"){ planTab = "semana"; weekOff = 0; apPreview = autoPlan(); return go("plan"); }
   if (kind === "plan-week"){ planTab = "semana"; return go("plan"); }
@@ -3285,6 +3659,7 @@ function openMore(){
   modal(`<div class="card-h"><h2>Más</h2><button class="btn ghost sm" data-act="modal-close">Cerrar</button></div>
     <div class="sheet-list">
       <button data-go="repasar">${ICON.repasar}<div>Repasar<span>${dueCards().length} tarjetas para hoy</span></div></button>
+      <button data-go="coach">${ICON.coach}<div>Coach<span>Pregúntale qué hacer o cuéntale cómo estás</span></div></button>
       <button data-go="calendario">${ICON.calendario}<div>Calendario<span>Mes, semana, día y eventos</span></div></button>
       <button data-go="mente">${ICON.mente}<div>Mente<span>Notas, dudas y descarga mental</span></div></button>
       <button data-go="progreso">${ICON.progreso}<div>Progreso<span>Nivel ${level().n}, logros y recompensas</span></div></button>
@@ -3306,6 +3681,7 @@ function openEditTask(t){
   modal(`<div class="card-h"><h2>Editar tarea</h2><button class="btn ghost sm" data-act="modal-close">Cerrar</button></div>
     <input type="text" id="et-title" value="${esc(t.title)}" data-tid="${t.id}">
     <div class="row"><label class="f">Asignatura<select id="et-subj">${subjOptions(t.subjectId)}</select></label>
+      <label class="f">Área<select id="et-area">${Object.entries(AREAS).map(([k,[l]]) => `<option value="${k}"${taskArea(t) === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="f">Tipo<select id="et-type">${Object.entries(TYPES).map(([k,v]) => `<option value="${k}"${t.type===k?" selected":""}>${v}</option>`).join("")}</select></label></div>
     <div class="row"><label class="f">Fecha límite<input type="date" id="et-due" value="${esc(t.due||"")}"></label><label class="f">Día para hacerla<input type="date" id="et-plan" value="${esc(t.plan||"")}"></label><label class="f">Minutos<input type="number" id="et-est" min="0" step="5" value="${t.est||""}"></label></div>
     <label class="f">Notas<textarea id="et-notes" style="min-height:60px" placeholder="Páginas, enlaces, lo que sea útil">${esc(t.notes||"")}</textarea></label>
@@ -3376,7 +3752,7 @@ document.addEventListener("click", e => {
   const act = a.dataset.act;
   const row = a.closest("[data-id]"), tid = a.dataset.id || row?.dataset.id;
   const task = tid ? S.tasks.find(t => t.id === tid) : null;
-  const DEL = {"del-task":"Tarea borrada","et-del":"Tarea borrada","subj-del":"Asignatura borrada","tt-del":"Clase borrada","card-del":"Tarjeta borrada","note-del":"Nota borrada","reward-del":"Recompensa borrada","topic-del":"Tema borrado","eval-del":"Parte borrada","link-del":"Enlace borrado","habit-del":"Hábito borrado","rd-del":"Lectura borrada","win-del":"Logro borrado","ev-del":"Evento borrado","ms-del":"Hito borrado","tpl-del":"Plantilla borrada","ctl-drop":"Soltado"};
+  const DEL = {"del-task":"Tarea borrada","et-del":"Tarea borrada","subj-del":"Asignatura borrada","tt-del":"Clase borrada","card-del":"Tarjeta borrada","note-del":"Nota borrada","reward-del":"Recompensa borrada","topic-del":"Tema borrado","eval-del":"Parte borrada","link-del":"Enlace borrado","habit-del":"Hábito borrado","rd-del":"Lectura borrada","wk-del":"Entreno borrado","gr-del":"Rutina borrada","joy-del":"Quitado de tu lista","jl-del":"Borrado","rt-step-del":"Paso quitado","win-del":"Logro borrado","ev-del":"Evento borrado","ms-del":"Hito borrado","tpl-del":"Plantilla borrada","ctl-drop":"Soltado"};
   const snapBefore = DEL[act] ? JSON.stringify(S) : null;
   try { handleAct(act, a, e, task); } finally {
     if (snapBefore && JSON.stringify(S) !== snapBefore){ undoSnap = snapBefore; toastUndo(DEL[act]); }
@@ -3400,7 +3776,7 @@ function handleAct(act, a, e, task){
     case "cap-kind": { const keep = $("#cap-text")?.value || ""; capKind = a.dataset.v; openCapture(); $("#cap-text").value = keep; break; }
     case "cap-save": {
       const v = $("#cap-text").value.trim(); if (!v) break; const sid = $("#cap-subj").value;
-      if (capKind === "tarea") addTask({title:v, subjectId:sid, due:$("#cap-due").value, plan:$("#cap-today").checked ? dkey() : ""});
+      if (capKind === "tarea") addTask({title:v, subjectId:sid, area:sid ? "estudio" : "personal", due:$("#cap-due").value, plan:$("#cap-today").checked ? dkey() : ""});
       else { const parts = capKind === "descarga" ? v.split(/\n+/).map(s => s.replace(/^[-*•]\s*/,"").trim()).filter(Boolean) : [v]; parts.forEach((p,i) => S.notes.push({id:uid(), kind:capKind==="descarga"?"descarga":"apunte", text:p, subjectId:sid, ts:Date.now()+i})); if (capKind === "descarga") S.dumps = (S.dumps||0)+1; checkBadges(); save(); }
       closeModal(); render(); toast(capKind === "tarea" ? "Tarea guardada en Plan" : "Guardado en Mente"); break; }
     case "settings": openSettings(); break;
@@ -3443,7 +3819,7 @@ function handleAct(act, a, e, task){
     case "edit-task": if (task) openEditTask(task); break;
     case "et-save": {
       const t = S.tasks.find(x => x.id === $("#et-title").dataset.tid); if (!t) break;
-      t.title = $("#et-title").value.trim() || t.title; t.subjectId = $("#et-subj").value; t.type = $("#et-type").value; t.due = $("#et-due").value; t.plan = $("#et-plan").value;
+      t.title = $("#et-title").value.trim() || t.title; t.subjectId = $("#et-subj").value; t.area = t.subjectId ? "estudio" : $("#et-area").value; t.type = $("#et-type").value; t.due = $("#et-due").value; t.plan = $("#et-plan").value;
       t.est = parseInt($("#et-est").value)||0; t.notes = $("#et-notes").value; t.repeat = $("#et-rep").checked; t.important = $("#et-imp").checked;
       save(); closeModal(); render(); toast("Tarea actualizada"); break; }
     case "et-del": { const id = $("#et-title").dataset.tid; S.tasks = S.tasks.filter(x => x.id !== id); save(); closeModal(); render(); toast("Tarea borrada"); break; }
@@ -3484,7 +3860,7 @@ function handleAct(act, a, e, task){
     case "subj-color": { const s = subj(a.closest("[data-sid]").dataset.sid); s.color = COLORS[(COLORS.indexOf(s.color)+1) % COLORS.length]; save(); render(); break; }
     case "add-task": {
       const title = $("#nt-title").value.trim(); if (!title){ $("#nt-title").focus(); toast("Escribe primero qué tienes que hacer."); break; }
-      addTask({title, subjectId:$("#nt-subj").value, type:$("#nt-type").value, due:$("#nt-due").value, plan:$("#nt-plan").value, est:parseInt($("#nt-est").value)||0, repeat:$("#nt-rep").checked});
+      addTask({title, subjectId:$("#nt-subj").value, area:$("#nt-subj").value ? "estudio" : $("#nt-area").value, type:$("#nt-type").value, due:$("#nt-due").value, plan:$("#nt-plan").value, est:parseInt($("#nt-est").value)||0, repeat:$("#nt-rep").checked});
       render(); toast("Tarea añadida"); setTimeout(() => $("#nt-title")?.focus()); break; }
     case "exam-plan": if (task){ const n = examPlan(task); render(); toast(n ? "Creadas " + n + " sesiones de repaso en tu semana." : "El examen está demasiado cerca para un plan espaciado: haz un repaso hoy."); } break;
     case "tt-add": { const sid = $("#tt-subj").value; if (!sid){ toast("Añade antes una asignatura."); break; } S.timetable.push({id:uid(), day:+$("#tt-day").value, subjectId:sid, start:$("#tt-start").value||"09:00", end:$("#tt-end").value||"10:30", room:$("#tt-room").value.trim()}); save(); render(); toast("Clase añadida"); break; }
@@ -3536,6 +3912,66 @@ function handleAct(act, a, e, task){
     case "ten-min": breathStop(); startFocusOn(smallest() || null, 10); break;
     case "five-min": breathStop(); startFocusOn(smallest() || null, 5); toast("Solo 5 minutos. Si luego quieres seguir, genial."); break;
     case "undo": doUndo(); break;
+    case "vida-tab": vidaTab = a.dataset.v; if (view !== "vida") go("vida"); else { render(); window.scrollTo(0, 0); } break;
+    case "plan-area": planArea = a.dataset.v; render(); break;
+    case "wk-feel": wkFeel = +a.dataset.v; render(); break;
+    case "wk-save": { const min = parseInt($("#wk-min").value) || 0; if (min < 1){ toast("Pon los minutos."); break; } const date = $("#wk-date").value || dkey();
+      S.workouts.push({id:uid(), date, ts:date === dkey() ? Date.now() : 0, type:$("#wk-type").value, min, feel:wkFeel, note:$("#wk-note").value.trim()}); gainXP(30); checkBadges(); save(); render();
+      const g = S.settings.gymGoal || 3, d = wDays(weekWorkouts(0)); toast(d >= g ? "Entreno guardado. ¡Meta semanal cumplida!" : `Entreno guardado: ${d} de ${g} esta semana. +30 XP`); if (d === g) celebrate(); break; }
+    case "wk-quick": quickWorkout(); break;
+    case "wk-del": { const id = a.closest("[data-wkid]").dataset.wkid; S.workouts = S.workouts.filter(w => w.id !== id); gainXP(-30, true); save(); render(); break; }
+    case "gs-start": { const r = S.gymRoutines.find(x => x.id === a.closest("[data-grid]").dataset.grid); if (!r) break;
+      gymSes = {rid:r.id, start:Date.now(), ex:r.exercises.map(x => ({name:x.name, sets:x.sets, reps:x.reps, done:Array(Math.max(1, +x.sets || 3)).fill(false), repsLog:[], kgLog:[]}))}; saveGymSes(); render(); window.scrollTo(0, 0); break; }
+    case "gs-set": { const xi = +a.closest("[data-gxi]").dataset.gxi, si = +a.closest("[data-si]").dataset.si, x = gymSes && gymSes.ex[xi]; if (!x) break;
+      const row = a.closest("[data-si]"); x.repsLog[si] = row.querySelector('[data-gsf="reps"]').value; x.kgLog[si] = row.querySelector('[data-gsf="kg"]').value;
+      x.done[si] = !x.done[si]; saveGymSes(); render(); break; }
+    case "gs-rest": { const el = $("#gs-rest-t"); let left = 90; clearInterval(window.__rest); if (el) el.textContent = "90 s"; window.__rest = setInterval(() => { left--; const e2 = $("#gs-rest-t"); if (e2) e2.textContent = left > 0 ? left + " s" : "¡A por la siguiente serie!"; if (left <= 0){ clearInterval(window.__rest); chime(); } }, 1000); ctx(); break; }
+    case "gs-finish": { if (!gymSes) break; const r = S.gymRoutines.find(x => x.id === gymSes.rid), min = Math.max(5, Math.round((Date.now() - gymSes.start)/60000));
+      const exercises = gymSes.ex.map(x => { const idx = x.done.map((d,i) => d ? i : -1).filter(i => i >= 0); const kgs = idx.map(i => parseFloat(String(x.kgLog[i] || "").replace(",", ".")) || 0); const reps = idx.map(i => parseInt(x.repsLog[i]) || x.reps);
+        return {name:x.name, sets:idx.length, reps:reps.length ? Math.max(...reps) : 0, kg:kgs.length ? Math.max(...kgs) || "" : ""}; }).filter(x => x.sets > 0);
+      S.workouts.push({id:uid(), date:dkey(), ts:Date.now(), type:"fuerza", name:r ? r.name : "Entreno", min, feel:2, exercises}); gymSes = null; saveGymSes(); gainXP(30); checkBadges(); save(); render(); celebrate(); toast(`Entreno terminado: ${min} min y ${exercises.length} ejercicios. +30 XP`); break; }
+    case "gs-cancel": gymSes = null; saveGymSes(); render(); break;
+    case "gr-new": S.gymRoutines.push({id:uid(), name:"Nueva rutina", exercises:[]}); save(); render(); break;
+    case "gx-add": { const box = a.closest("[data-grid]"), r = S.gymRoutines.find(x => x.id === box.dataset.grid), nm = box.querySelector(".gx-name").value.trim(); if (!r || !nm) break;
+      r.exercises.push({id:uid(), name:nm.slice(0, 60), sets:parseInt(box.querySelector(".gx-sets").value) || 3, reps:parseInt(box.querySelector(".gx-reps").value) || 10}); save(); render(); const d = document.querySelector(`details[data-grid="${r.id}"]`); if (d) d.open = true; break; }
+    case "gx-del": { const r = S.gymRoutines.find(x => x.id === a.closest("[data-grid]").dataset.grid); if (r){ r.exercises = r.exercises.filter(x => x.id !== a.closest("[data-gex]").dataset.gex); save(); render(); const d = document.querySelector(`details[data-grid="${r.id}"]`); if (d) d.open = true; } break; }
+    case "gr-rename": { const box = a.closest("[data-grid]"), r = S.gymRoutines.find(x => x.id === box.dataset.grid), v = box.querySelector(".gr-rename").value.trim(); if (r && v){ r.name = v.slice(0, 60); save(); render(); } break; }
+    case "gr-del": { const id = a.closest("[data-grid]").dataset.grid; S.gymRoutines = S.gymRoutines.filter(x => x.id !== id); save(); render(); break; }
+    case "off-start": startOffline(); break;
+    case "off-stop": { if (!offSes) break; const min = Math.round((Date.now() - offSes.start)/60000); if (min >= 1){ S.offline.push({id:uid(), ts:offSes.start, min}); gainXP(Math.floor(min/5), true); checkBadges(); }
+      offSes = null; saveOff(); save(); render(); toast(min >= 1 ? `${hm2(min)} sin móvil. ¡Bien hecho!` : "Desconexión cancelada."); break; }
+    case "scr-save": { const k = a.dataset.k, mins = (+$("#scr-h").value)*60 + (+$("#scr-m").value), goal = S.settings.screenGoal || 150; S.screen[k] = mins; if (mins <= goal) gainXP(10, true); checkBadges(); save(); render();
+      toast(mins <= goal ? `${hm2(mins)}: por debajo de tu objetivo. +10 XP` : `${hm2(mins)}. Tu objetivo es ${hm2(goal)}: hoy, un rato de desconexión.`); break; }
+    case "scr-edit": delete S.screen[yesterday()]; save(); render(); break;
+    case "urge": { const k = dkey(); S.urges[k] = (S.urges[k] || 0) + 1; save(); render(); toast(pick(["Bien visto. Respira tres veces y vuelve a lo tuyo.","Apúntalo en el aparcadero si buscabas algo, y sigue.","Bebe un poco de agua y estira 30 segundos.","¿Qué buscabas en realidad? ¿Descanso, compañía, aburrimiento?"])); break; }
+    case "tip-toggle": { const k = a.dataset.k; S.phoneSetup[k] = !S.phoneSetup[k]; save(); render(); break; }
+    case "rt-toggle": { const r = S.routines.find(x => x.id === a.closest("[data-rtid]").dataset.rtid); if (!r) break; const k = dkey(), was = rtComplete(r), arr = rtDone(r).slice(), sid = a.dataset.stid;
+      const i = arr.indexOf(sid); if (i >= 0) arr.splice(i, 1); else arr.push(sid);
+      S.routineLog[k] = Object.assign({}, S.routineLog[k], {[r.id]:arr});
+      const now = rtComplete(r); if (now && !was){ gainXP(10); celebrate(); toast(r.name + " completada. +10 XP"); } else if (!now && was) gainXP(-10, true);
+      checkBadges(); save(); render(); break; }
+    case "rt-edit": { const id = a.closest("[data-rtid]").dataset.rtid; rtEdit = rtEdit === id ? "" : id; render(); break; }
+    case "rt-step-add": { const box = a.closest("[data-rtid]"), r = S.routines.find(x => x.id === box.dataset.rtid), v = box.querySelector(".rt-new").value.trim(); if (r && v){ r.steps.push({id:uid(), text:v.slice(0, 100)}); save(); render(); } break; }
+    case "rt-step-del": { const r = S.routines.find(x => x.id === a.closest("[data-rtid]").dataset.rtid); if (r){ r.steps = r.steps.filter(st => st.id !== a.closest("[data-stid]").dataset.stid); save(); render(); } break; }
+    case "joy-suggest": joySuggest = joyPick(); render(); break;
+    case "joy-suggest-hoy": joySuggest = joyPick(); vidaTab = "disfrutar"; go("vida"); break;
+    case "joy-done": openJoyRate(a.dataset.text, a.dataset.jid); break;
+    case "joy-rate": { S.joyLog.push({id:uid(), joyId:a.dataset.jid || "", text:a.dataset.text, ts:Date.now(), rating:+a.dataset.v}); gainXP(15); checkBadges(); save(); closeModal(); joySuggest = null; render();
+      const g = S.settings.joyGoal || 3, w = weekJoys().length; toast(w === g ? "¡Meta de la semana cumplida! Así se vive mejor." : "Apuntado. +15 XP"); if (w === g) celebrate(); break; }
+    case "joy-plan": { const t = a.dataset.text; openEvent(null, dkey(), 18*60); setTimeout(() => { const i = $("#ev-title"); if (i) i.value = t; }, 20); break; }
+    case "joy-add": { const v = (a.dataset.text || $("#joy-new")?.value || "").trim(); if (!v) break; if (!S.joys.some(j => j.text === v)) S.joys.push({id:uid(), text:v.slice(0, 100)}); save(); render(); break; }
+    case "joy-del": { const id = a.closest("[data-joyid]").dataset.joyid; S.joys = S.joys.filter(j => j.id !== id); save(); render(); break; }
+    case "jl-del": { const id = a.closest("[data-jlid]").dataset.jlid; S.joyLog = S.joyLog.filter(j => j.id !== id); save(); render(); break; }
+    case "identity-save": S.settings.identity = $("#identity").value.trim(); save(); render(); toast("Guardado. Vuelve a leerlo cuando dudes."); break;
+    case "intent-save": S.intentions[monthKey()] = $("#intent-m").value.trim(); save(); render(); toast("Intención del mes guardada"); break;
+    case "val-toggle": { const v = a.dataset.v, vals = (S.settings.values || []).slice(), i = vals.indexOf(v); if (i >= 0) vals.splice(i, 1); else { if (vals.length >= 5){ toast("Máximo 5: quédate con los que más pesan."); break; } vals.push(v); } S.settings.values = vals; save(); render(); break; }
+    case "wh-open": wheelForm = true; render(); break;
+    case "wh-cancel": wheelForm = false; render(); break;
+    case "wh-save": { const scores = {}; document.querySelectorAll("[data-wh]").forEach(r => scores[r.dataset.wh] = +r.value); const focus = $("#wh-focus").value, change = $("#wh-change").value.trim();
+      S.wheel.push({id:uid(), ts:Date.now(), scores, focus, change}); if (change) addTask({title:"Pequeño cambio: " + change.slice(0, 120), area:"personal", plan:dkey()});
+      wheelForm = false; gainXP(20); checkBadges(); save(); render(); celebrate(); toast("Revisión guardada. Un paso pequeño cada semana cambia el rumbo."); break; }
+    case "wh-go": { const g = WHEEL_GO[a.dataset.k]; if (!g) break; if (g[0].startsWith("v:")){ vidaTab = g[0].slice(2); render(); window.scrollTo(0, 0); } else go(g[0]); break; }
+    case "reflect-save": { const k = dkey(); S.journal[k] = Object.assign({}, S.journal[k], {reflect:$("#reflect").value.trim()}); save(); toast("Guardado"); break; }
     case "hist-open": histArm = ""; openHistory(); break;
     case "hist-restore": { const v = a.closest("[data-ver]").dataset.ver; if (histArm !== v){ histArm = v; a.textContent = "Pulsa otra vez"; a.classList.add("danger"); break; } histArm = ""; restoreVersion(v); break; }
     case "postpone": { const t = S.tasks.find(x => x.id === a.closest("[data-id]").dataset.id); if (t && t.plan){ t.plan = addDays(t.plan, 7); save(); render(); toast("Aplazada al " + shortDate(t.plan) + ". Un peso menos."); } break; }
@@ -3556,6 +3992,7 @@ function handleAct(act, a, e, task){
       else if (k === "due" || k === "plan"){ const t = S.tasks.find(x => x.id === id); if (t) openEditTask(t); }
       else if (k === "class") toast("Las clases salen de tu horario: edítalo en Plan, Horario.");
       else if (k === "session") toast("Bloque de foco completado. Buen trabajo.");
+      else if (k === "workout") toast("Entreno hecho. Tu cuerpo te lo agradece.");
       break; }
     case "ev-new": openEvent(null, a.dataset.k); break;
     case "ev-save": { const title = $("#ev-title").value.trim(); if (!title){ toast("Ponle un nombre al evento."); break; }
@@ -3679,6 +4116,11 @@ document.addEventListener("change", e => {
   else if (t.dataset.msdue){ const m = S.milestones.find(x => x.id === t.dataset.msdue); if (m){ m.due = t.value; save(); render(); } }
   else if (t.id === "ev-allday"){ $("#ev-start").disabled = t.checked; $("#ev-end").disabled = t.checked; }
   else if (t.id === "ck-sleep"){ S.checkins[dkey()] = Object.assign({}, S.checkins[dkey()], {sleep:t.value ? +t.value : "", ts:Date.now()}); save(); if (+t.value && +t.value < 6) toast("Has dormido poco: hoy prioriza lo importante y acuéstate antes."); render(); }
+  else if (t.id === "gym-goal"){ S.settings.gymGoal = +t.value; save(); render(); }
+  else if (t.id === "scr-goal"){ S.settings.screenGoal = +t.value; save(); render(); }
+  else if (t.id === "joy-goal"){ S.settings.joyGoal = +t.value; save(); render(); }
+  else if (t.id === "wake-t" || t.id === "bed-t"){ S.settings[t.id === "wake-t" ? "wakeTime" : "bedTime"] = t.value; save(); }
+  else if (t.dataset.gsf && gymSes){ const xi = +t.closest("[data-gxi]").dataset.gxi, si = +t.closest("[data-si]").dataset.si, x = gymSes.ex[xi]; if (x){ (t.dataset.gsf === "kg" ? x.kgLog : x.repsLog)[si] = t.value; saveGymSes(); } }
   else if (t.id === "s-ritual"){ S.settings.ritual = t.checked; save(); }
   else if (t.id === "s-exits"){ S.settings.trackExits = t.checked; save(); }
   else if (t.id === "as-target"){ const s = subj(curSubj), v = parseG(t.value); if (s && v !== ""){ s.target = v; save(); render(); } }
@@ -3687,6 +4129,7 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "vol"){ S.settings.vol = +t.value; if (audio.gain) audio.gain.gain.value = S.settings.vol; clearTimeout(t._s); t._s = setTimeout(save, 500); }
+  else if (t.dataset.wh){ const b = document.querySelector(`[data-whv="${t.dataset.wh}"]`); if (b) b.textContent = t.value; }
   else if (t.id === "gs-q"){ const r = $("#gs-res"); if (r) r.innerHTML = searchResults(t.value); }
   else if (t.id === "note-q"){ noteQ = t.value; const pos = t.selectionStart; render(); const n = $("#note-q"); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }
 });
@@ -3709,7 +4152,7 @@ document.addEventListener("keydown", e => {
   }
   if (e.key !== "Enter") return;
   if ((id === "note-text" || id === "cap-text") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $(id === "note-text" ? '[data-act="add-note"]' : '[data-act="cap-save"]').click(); return; }
-  const map = {"nt-title":"add-task", "park":"park", "chat-in":"chat-send", "new-subj":"subj-add", "ob-custom":"ob-add", "ctl-in":null, "rw-text":"reward-add", "et-title":"et-save", "cap-text":"cap-save", "coach-in":"coach-send", "hb-new":"habit-add", "cal-new":"cal-add", "ln-url":"link-add", "rd-title":"rd-new", "win-text":"win-add", "ev-title":"ev-save", "ms-text":"ms-add", "rt-int":"ritual-go", "cl-new":"cl-add", "sync-token":"sync-connect"};
+  const map = {"nt-title":"add-task", "park":"park", "chat-in":"chat-send", "new-subj":"subj-add", "ob-custom":"ob-add", "ctl-in":null, "rw-text":"reward-add", "et-title":"et-save", "cap-text":"cap-save", "coach-in":"coach-send", "hb-new":"habit-add", "cal-new":"cal-add", "ln-url":"link-add", "rd-title":"rd-new", "joy-new":"joy-add", "win-text":"win-add", "ev-title":"ev-save", "ms-text":"ms-add", "rt-int":"ritual-go", "cl-new":"cl-add", "sync-token":"sync-connect"};
   if (id in map && map[id] && e.target.tagName === "INPUT") { e.preventDefault(); $(`[data-act="${map[id]}"]`)?.click(); }
   if (id === "t-int"){ e.preventDefault(); T.intention = e.target.value.trim(); saveTimer(); if (!T.running) $('[data-act="t-toggle"]').click(); }
 });

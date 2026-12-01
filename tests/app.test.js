@@ -87,7 +87,7 @@ function sampleV1() {
     await page.goto(BASE);
     await page.evaluate(d => localStorage.setItem("segunda-mente-fpe-v1", d), JSON.stringify(sampleV1()));
     await page.reload();
-    for (const v of ["hoy", "foco", "plan", "calendario", "coach", "repasar", "mente", "progreso", "camino", "calma", "guia"]) {
+    for (const v of ["hoy", "vida", "foco", "plan", "calendario", "coach", "repasar", "mente", "progreso", "camino", "calma", "guia"]) {
       await page.evaluate(x => { location.hash = x; }, v);
       await page.waitForTimeout(150);
       const h1 = await page.$eval("h1", e => e.textContent);
@@ -200,6 +200,49 @@ function sampleV1() {
     await A.page.click('[data-act="hist-restore"]');
     await A.page.waitForTimeout(800);
     assert((await state(A.page)).tasks.length === 1, "no se restauró la versión anterior");
+  });
+
+  await test("vida: gimnasio, móvil, rutina, disfrutar y rumbo", async () => {
+    const { page } = await newPage({ viewport: { width: 400, height: 860 } });
+    await page.goto(BASE);
+    await page.evaluate(d => localStorage.setItem("segunda-mente-fpe-v1", d), JSON.stringify(sampleV1()));
+    await page.reload();
+    let s;
+    await page.click('.tab[data-go="vida"]');
+    await page.click('[data-act="vida-tab"][data-v="gimnasio"]');
+    await page.click('[data-grid="gr-a"] [data-act="gs-start"]');
+    await page.fill('[data-gxi="0"] [data-si="0"] [data-gsf="kg"]', "40");
+    await page.click('[data-gxi="0"] [data-si="0"] [data-act="gs-set"]');
+    await page.click('[data-act="gs-finish"]');
+    s = await state(page);
+    assert(s.workouts.length === 1 && s.workouts[0].exercises[0].kg === 40, "no se guardó el entreno con su peso");
+    await page.click('[data-act="vida-tab"][data-v="movil"]');
+    await page.selectOption("#scr-h", "1"); await page.selectOption("#scr-m", "30");
+    await page.click('[data-act="scr-save"]');
+    await page.click('[data-act="off-start"]');
+    await page.evaluate(() => { const r = Date.now; Date.now = () => r() + 40 * 60000; });
+    await page.click('[data-act="off-stop"]');
+    await page.click('[data-act="vida-tab"][data-v="rutinas"]');
+    const n = await page.$$eval('[data-rtid="rt-manana"] [data-act="rt-toggle"]', els => els.length);
+    for (let i = 0; i < n; i++) await page.click(`[data-rtid="rt-manana"] [data-act="rt-toggle"] >> nth=${i}`);
+    await page.click('[data-act="vida-tab"][data-v="disfrutar"]');
+    await page.click('[data-act="joy-add"][data-text="Leer una novela"]');
+    await page.click('[data-act="joy-done"] >> nth=0');
+    await page.click('[data-act="joy-rate"][data-v="5"]');
+    await page.click('[data-act="vida-tab"][data-v="rumbo"]');
+    await page.click('[data-act="wh-open"]');
+    await page.fill("#wh-change", "Dejar el móvil en el salón por la noche");
+    await page.click('[data-act="wh-save"]');
+    s = await state(page);
+    const y = Object.keys(s.screen)[0];
+    assert(s.screen[y] === 90, "no se guardó el tiempo de móvil");
+    assert(s.offline.length === 1 && s.offline[0].min >= 39, "no se guardó la desconexión");
+    const log = Object.values(s.routineLog)[0] || {};
+    assert(s.routines[0].steps.every(st => (log["rt-manana"] || []).includes(st.id)), "no se completó la rutina");
+    assert(s.joyLog.length === 1 && s.joyLog[0].rating === 5, "no se guardó lo que te gusta");
+    assert(s.wheel.length === 1 && s.tasks.some(t => /Pequeño cambio/.test(t.title)), "no se guardó la revisión de rumbo");
+    assert(s.badges["l-gym1"] && s.badges["l-wheel"], "no se desbloquearon los logros de vida");
+    assert(s.routines.length === 2 && s.gymRoutines.length === 2, "faltan rutinas por defecto");
   });
 
   await test("catalán: la interfaz cambia de idioma", async () => {

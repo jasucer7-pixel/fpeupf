@@ -1,7 +1,7 @@
 {
-  "name": "Segunda Mente FPE",
+  "name": "Segunda Mente",
   "short_name": "Segunda Mente",
-  "description": "Organiza el estudio, concéntrate y no te agobies. Para FPE en la UPF.",
+  "description": "Estudios, rutina, gimnasio, desconexión y lo que te gusta. Tu segunda mente.",
   "lang": "es",
   "start_url": "./#hoy",
   "scope": "./",
@@ -18,14 +18,14 @@
   ],
   "shortcuts": [
     {
+      "name": "Tu vida",
+      "short_name": "Vida",
+      "url": "./#vida"
+    },
+    {
       "name": "Empezar a estudiar",
       "short_name": "Foco",
       "url": "./#foco"
-    },
-    {
-      "name": "Hablar con el coach",
-      "short_name": "Coach",
-      "url": "./#coach"
     },
     {
       "name": "Plan de la semana",
